@@ -1,0 +1,38 @@
+/* Dusk Dashboard – designtokens. Ingen farger utenfor denne paletten. */
+:root {
+  --bg-base: #1d1f2b;
+  --surface: #252837;
+  --surface-raised: #303346;
+  --surface-hover: #3a3d52;
+  --surface-sunken: #1c1e2b;
+  --border: #34364a;
+  --primary: #725dd6;
+  --primary-hover: #8570e0;
+  --primary-deep: #503fa7;
+  --primary-text: #a898ee;
+  --on-primary: #ffffff;
+  --success: #30c27c;
+  --danger: #ff6554;
+  --ink: #f3f5fa;
+  --ink-muted: #9a9db0;
+  --ink-subtle: #737581;
+  --focus-ring: #a898ee;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --transition: 120ms ease;
+
+  color-scheme: dark;
+}

@@ -1,0 +1,39 @@
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { AuthProvider, useAuth } from "./auth/AuthProvider";
+import { Layout } from "./components/Layout";
+import { CalendarPage } from "./pages/CalendarPage";
+import { CustomerDetail } from "./pages/CustomerDetail";
+import { CustomersPage } from "./pages/CustomersPage";
+import { Dashboard } from "./pages/Dashboard";
+import { Login } from "./pages/Login";
+import { NoAccess } from "./pages/NoAccess";
+import { UsersPage } from "./pages/UsersPage";
+
+function Gate() {
+  const { user, profile, loading } = useAuth();
+  if (loading) return <div className="center-fill">Laster</div>;
+  if (!user) return <Login />;
+  if (!profile || !profile.active) return <NoAccess />;
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Dashboard />} />
+        <Route path="kalender" element={<CalendarPage />} />
+        <Route path="kunder" element={<CustomersPage />} />
+        <Route path="kunder/:id" element={<CustomerDetail />} />
+        <Route path="brukere" element={<UsersPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
+  );
+}
+
+export function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <Gate />
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}
