@@ -230,7 +230,7 @@ async function callApi<T>(path: string, body: unknown): Promise<T> {
     throw new ApiError("Ingen kontakt med serveren. Sjekk nettverket.");
   }
   const data = (await res.json().catch(() => ({}))) as { error?: string };
-  if (!res.ok) throw new ApiError(data.error || "Noe gikk galt. Prøv igjen.");
+  if (!res.ok) throw new ApiError(data.error || `Serverfeil (${res.status}). Se loggen i Vercel.`);
   return data as T;
 }
 
