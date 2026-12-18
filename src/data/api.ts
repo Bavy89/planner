@@ -16,8 +16,7 @@ import {
   type Query,
   type QueryDocumentSnapshot,
 } from "firebase/firestore";
-import { httpsCallable } from "firebase/functions";
-import { auth, db, functions } from "../firebase";
+import { auth, db } from "../firebase";
 import type { Appointment, AppointmentType, Customer, EmailLog, Role, UserProfile } from "./types";
 
 // ---------- Mapping ----------
@@ -210,30 +209,47 @@ export async function deleteAppointment(id: string) {
   await deleteDoc(doc(db, "appointments", id));
 }
 
-// ---------- Cloud Functions ----------
+// ---------- Serverfunksjoner (Vercel /api) ----------
 
-export async function sendAppointmentEmail(appointmentId: string, message: string) {
-  const fn = httpsCallable<{ appointmentId: string; message: string }, { id: string; to: string }>(
-    functions,
-    "sendAppointmentEmail",
-  );
-  return (await fn({ appointmentId, message })).data;
+class ApiError extends Error {
+  code = "api";
 }
 
-export async function createUser(input: { name: string; email: string; password: string; role: Role }) {
-  const fn = httpsCallable<typeof input, { uid: string }>(functions, "createUser");
-  return (await fn(input)).data;
+async function callApi<T>(path: string, body: unknown): Promise<T> {
+  const user = auth.currentUser;
+  if (!user) throw new ApiError("Du må være logget inn.");
+  const token = await user.getIdToken();
+  let res: Response;
+  try {
+    res = await fetch(`/api/${path}`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError("Ingen kontakt med serveren. Sjekk nettverket.");
+  }
+  const data = (await res.json().catch(() => ({}))) as { error?: string };
+  if (!res.ok) throw new ApiError(data.error || "Noe gikk galt. Prøv igjen.");
+  return data as T;
 }
 
-export async function updateUser(input: { uid: string; role?: Role; active?: boolean }) {
-  const fn = httpsCallable<typeof input, { ok: boolean }>(functions, "updateUser");
-  return (await fn(input)).data;
+export function sendAppointmentEmail(appointmentId: string, message: string) {
+  return callApi<{ id: string; to: string }>("send-appointment-email", { appointmentId, message });
+}
+
+export function createUser(input: { name: string; email: string; password: string; role: Role }) {
+  return callApi<{ uid: string }>("create-user", input);
+}
+
+export function updateUser(input: { uid: string; role?: Role; active?: boolean }) {
+  return callApi<{ ok: boolean }>("update-user", input);
 }
 
 /** Gjør Firebase-feil om til en kort norsk melding. */
 export function errorMessage(e: unknown): string {
   const code = (e as { code?: string })?.code ?? "";
-  const msg = ((e as { message?: string })?.message ?? "").replace(/\s*\[\d+\]$/, "");
+  const msg = (e as { message?: string })?.message ?? "";
   switch (code) {
     case "auth/invalid-credential":
     case "auth/wrong-password":
@@ -248,9 +264,9 @@ export function errorMessage(e: unknown): string {
     case "unavailable":
       return "Ingen kontakt med serveren. Sjekk nettverket.";
     case "permission-denied":
-    case "functions/permission-denied":
-      return msg && code.startsWith("functions/") ? msg : "Du har ikke tilgang til dette.";
+      return "Du har ikke tilgang til dette.";
+    case "api":
+      return msg;
   }
-  if (code.startsWith("functions/") && msg) return msg;
   return "Noe gikk galt. Prøv igjen.";
 }
