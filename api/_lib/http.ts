@@ -9,14 +9,8 @@ export interface Member {
   active: boolean;
 }
 
-export class HttpError extends Error {
-  constructor(
-    public status: number,
-    message: string,
-  ) {
-    super(message);
-  }
-}
+import { HttpError } from "./errors.js";
+export { HttpError };
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -39,8 +33,14 @@ export async function requireMember(req: Request): Promise<Member> {
   let uid: string;
   try {
     uid = (await adminAuth().verifyIdToken(token, true)).uid;
-  } catch {
-    throw new HttpError(401, "Innloggingen er utløpt. Logg inn på nytt.");
+  } catch (e) {
+    if (e instanceof HttpError) throw e;
+    const code = (e as { code?: string }).code ?? "";
+    if (code === "auth/id-token-expired" || code === "auth/id-token-revoked" || code === "auth/user-disabled")
+      throw new HttpError(401, "Innloggingen er utløpt. Logg inn på nytt.");
+    if (code === "auth/argument-error" || code === "auth/invalid-id-token")
+      throw new HttpError(401, "Ugyldig innlogging. Logg inn på nytt.");
+    throw e;
   }
   const snap = await db().doc(`users/${uid}`).get();
   const p = snap.data();
@@ -66,9 +66,14 @@ export function handler(fn: (req: Request, body: Record<string, unknown>) => Pro
       }
       return json(await fn(req, body ?? {}));
     } catch (e) {
-      if (e instanceof HttpError) return json({ error: e.message }, e.status);
+      if (e instanceof HttpError) {
+        if (e.status >= 500) console.error(e.message);
+        return json({ error: e.message }, e.status);
+      }
       console.error(e);
-      return json({ error: "Noe gikk galt. Prøv igjen." }, 500);
+      const code = (e as { code?: string }).code;
+      const detail = code || (e instanceof Error ? e.message.slice(0, 160) : "");
+      return json({ error: `Serverfeil${detail ? `: ${detail}` : ""}. Se loggen i Vercel.` }, 500);
     }
   };
 }
