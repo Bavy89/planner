@@ -39,7 +39,7 @@ Serverfunksjonene sjekker brukerens Firebase-innlogging (ID-token) og at brukere
 1. **Authentication** → Kom i gang → aktiver *E-post/passord*. Under Settings → User actions: slå av *Enable create (sign-up)*.
 2. **Firestore Database** → Opprett database, region `eur3` (Europa), produksjonsmodus.
 3. **Regler og indekser**: `npx firebase deploy --only firestore` (krever `npx firebase login`), eller lim inn innholdet i `firestore.rules` under Firestore → Regler.
-4. **Web-app**: Prosjektinnstillinger → Generelt → Dine apper → legg til web-app (`</>`). Notér verdiene i `firebaseConfig`.
+4. **Web-app**: Prosjektinnstillinger → Generelt → Dine apper → legg til web-app (`</>`). Verdiene i `firebaseConfig` ligger allerede i `src/firebase.ts`.
 5. **Tjenestekonto**: Prosjektinnstillinger → Tjenestekontoer → *Generer ny privat nøkkel*. Last ned JSON-filen og hold den hemmelig.
 6. **Autoriserte domener**: Authentication → Settings → Authorized domains → legg til Vercel-domenet (f.eks. `planner.vercel.app`).
 
@@ -48,7 +48,6 @@ Settings → Environment Variables (se `.env.example`):
 
 | Variabel | Verdi |
 | --- | --- |
-| `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID` | Fra web-appen i steg 4 |
 | `FIREBASE_SERVICE_ACCOUNT` | Hele innholdet i JSON-filen fra steg 5 (Sensitive) |
 | `RESEND_API_KEY` | Nøkkelen fra Resend (Sensitive) |
 | `RESEND_FROM` | F.eks. `Bilgarasjen <post@bilgarasjen.no>`, domenet må være verifisert i Resend |
