@@ -5,10 +5,10 @@ Felles kalender, kundeoversikt og utgående e-post for Bilgarasjen. Erstatter Ou
 - **Innlogging** med flere brukere (Firebase Authentication, e-post og passord). Kun brukere en administrator har opprettet får tilgang.
 - **Felles kalender** med uke- og månedsvisning. Avtaler har type (Møte, Service, Notat, Annet), tid, kunde, ansvarlig og notater.
 - **Kunder** med kontaktinfo, bil/regnr., notater, avtalehistorikk og logg over sendte e-poster.
-- **E-post til kunde** om kommende avtale via Resend. Kun utgående. API-nøkkelen ligger i en Cloud Function, aldri i nettleseren.
+- **E-post til kunde** om kommende avtale via Resend. Kun utgående. API-nøkkelen ligger i en Vercel-funksjon, aldri i nettleseren.
 - **Brukere** (kun admin): opprette brukere, endre rolle, deaktivere.
 
-Teknologi: React + Vite + TypeScript, Firebase (Auth, Firestore, Cloud Functions v2, Hosting), Resend. Design følger *Dusk Dashboard* (se [DESIGN.md](DESIGN.md)).
+Teknologi: React + Vite + TypeScript på **Vercel** (nettside og serverfunksjoner i `/api`), **Firebase på gratisplanen (Spark)** for innlogging og database, og Resend for e-post. Design følger *Dusk Dashboard* (se [DESIGN.md](DESIGN.md)).
 
 ## Struktur
 
@@ -16,63 +16,63 @@ Teknologi: React + Vite + TypeScript, Firebase (Auth, Firestore, Cloud Functions
 src/                 Nettapp (React)
   pages/             Oversikt, Kalender, Kunder, Kundedetalj, Brukere, Innlogging
   components/        Dialoger, minikalender, skjema
-  data/api.ts        Firestore-spørringer og kall til Cloud Functions
+  data/api.ts        Firestore-spørringer og kall til /api
   styles/            Designtokens og CSS
-functions/src/       Cloud Functions: sendAppointmentEmail, createUser, updateUser
+api/                 Vercel-funksjoner: send-appointment-email, create-user, update-user
 firestore.rules      Tilgangsregler
 ```
 
+Serverfunksjonene sjekker brukerens Firebase-innlogging (ID-token) og at brukeren har en aktiv profil før de gjør noe. Resend-nøkkelen og Firebase-tjenestekontoen ligger kun som miljøvariabler i Vercel.
+
 ### Datamodell (Firestore)
 
-| Samling        | Innhold                                                                 | Skrives av            |
-| -------------- | ----------------------------------------------------------------------- | --------------------- |
-| `users`        | `name`, `email`, `role` (`admin`/`user`), `active`                      | Kun Cloud Functions   |
-| `customers`    | `name`, `email`, `phone`, `vehicle`, `notes`                            | Innloggede brukere    |
-| `appointments` | `title`, `type`, `start`, `end`, `customerId`, `assignedTo`, `notes` …  | Innloggede brukere    |
-| `emails`       | Logg over sendte e-poster                                               | Kun Cloud Functions   |
+| Samling        | Innhold                                                                 | Skrives av              |
+| -------------- | ----------------------------------------------------------------------- | ----------------------- |
+| `users`        | `name`, `email`, `role` (`admin`/`user`), `active`                      | Kun serverfunksjonene   |
+| `customers`    | `name`, `email`, `phone`, `vehicle`, `notes`                            | Innloggede brukere      |
+| `appointments` | `title`, `type`, `start`, `end`, `customerId`, `assignedTo`, `notes` …  | Innloggede brukere      |
+| `emails`       | Logg over sendte e-poster                                               | Kun serverfunksjonene   |
 
 ## Oppsett første gang
 
-1. **Opprett Firebase-prosjekt** på <https://console.firebase.google.com>. Velg Blaze-planen (kreves for Cloud Functions og hemmeligheter; normal bruk her ligger innenfor gratiskvoten).
-2. **Authentication** → Sign-in method → aktiver *E-post/passord*. Under Settings → User actions: slå av *Enable create (sign-up)* slik at ingen kan registrere seg selv.
-3. **Firestore** → Opprett database i region `eur3` (Europa).
-4. **Web-app**: Prosjektinnstillinger → Dine apper → legg til web-app. Kopier verdiene til `.env.local` (se `.env.example`).
-5. Oppdater prosjekt-ID i `.firebaserc`.
-6. **Resend**:
-   ```bash
-   npx firebase functions:secrets:set RESEND_API_KEY   # lim inn nøkkelen fra Resend
-   cp functions/.env.example functions/.env            # sett RESEND_FROM til en adresse på et verifisert domene
-   ```
-7. **Installer og rull ut**:
-   ```bash
-   npm install
-   npm --prefix functions install
-   npm run build
-   npx firebase deploy
-   ```
-8. **Første administrator**: Opprett brukeren under Authentication → Users → *Add user*. Kopier *User UID*. Gå til Firestore og lag dokumentet `users/<UID>` med feltene:
-   - `name` (string): fullt navn
-   - `email` (string): e-postadressen
-   - `role` (string): `admin`
-   - `active` (boolean): `true`
+### Firebase (gratisplan)
+1. **Authentication** → Kom i gang → aktiver *E-post/passord*. Under Settings → User actions: slå av *Enable create (sign-up)*.
+2. **Firestore Database** → Opprett database, region `eur3` (Europa), produksjonsmodus.
+3. **Regler og indekser**: `npx firebase deploy --only firestore` (krever `npx firebase login`), eller lim inn innholdet i `firestore.rules` under Firestore → Regler.
+4. **Web-app**: Prosjektinnstillinger → Generelt → Dine apper → legg til web-app (`</>`). Verdiene i `firebaseConfig` ligger allerede i `src/firebase.ts`.
+5. **Tjenestekonto**: Prosjektinnstillinger → Tjenestekontoer → *Generer ny privat nøkkel*. Last ned JSON-filen og hold den hemmelig.
+6. **Autoriserte domener**: Authentication → Settings → Authorized domains → legg til Vercel-domenet (f.eks. `planner.vercel.app`).
 
-   Deretter kan administratoren opprette resten av brukerne fra siden **Brukere** i appen.
+### Vercel
+Settings → Environment Variables (se `.env.example`):
+
+| Variabel | Verdi |
+| --- | --- |
+| `FIREBASE_SERVICE_ACCOUNT` | Hele innholdet i JSON-filen fra steg 5 (Sensitive) |
+| `RESEND_API_KEY` | Nøkkelen fra Resend (Sensitive) |
+| `RESEND_FROM` | F.eks. `Bilgarasjen <post@bilgarasjen.no>`, domenet må være verifisert i Resend |
+| `COMPANY_NAME` | `Bilgarasjen` |
+| `REPLY_TO` | Valgfritt, f.eks. vanlig innboks for svar |
+
+Deploy på nytt etter at variablene er lagt inn.
+
+### Første administrator
+Opprett brukeren under Authentication → Users → *Add user*. Kopier *User UID*. Lag dokumentet `users/<UID>` i Firestore med feltene `name` (string), `email` (string), `role` (string) = `admin`, `active` (boolean) = `true`. Resten av brukerne opprettes fra siden **Brukere** i appen.
 
 ## Lokal utvikling med emulatorer
 
-Krever Java 21+ (firebase-tools 15).
+Krever Java 21+.
 
 ```bash
-cp .env.example .env.local          # sett VITE_USE_EMULATORS=true
-echo 'RESEND_API_KEY=re_test' > functions/.secret.local
-printf 'RESEND_FROM="Bilgarasjen <test@example.com>"\n' > functions/.env.local
-npm --prefix functions run build
-npm run emulators                   # Auth, Firestore, Functions, UI på http://127.0.0.1:4000
-npm run dev                         # app på http://127.0.0.1:5173
+cp .env.example .env.local
+# i .env.local: VITE_USE_EMULATORS=true og de tre emulatorlinjene nederst
+npm install
+npm run emulators   # Auth + Firestore, UI på http://127.0.0.1:4000
+npm run dev         # app og /api på http://127.0.0.1:5173
 ```
 
-Opprett første admin i Emulator UI på samme måte som i steg 8. For å teste e-post uten å sende ekte e-post kan du sette `RESEND_BASE_URL` i `functions/.env.local` til en lokal mock-server.
+`npm run dev` kjører også funksjonene i `/api` lokalt. For å teste e-post uten å sende ekte e-post, sett `RESEND_BASE_URL` til en lokal mock-server.
 
 ## E-post
 
-`sendAppointmentEmail` henter avtale og kunde serverside, bygger e-posten (dato og tid i Europe/Oslo) og sender via Resend. Sendt e-post logges i `emails` og vises på kunden og avtalen. Systemet mottar ikke e-post; sett `REPLY_TO` i `functions/.env` hvis svar fra kunder skal gå til en vanlig innboks.
+`/api/send-appointment-email` henter avtale og kunde på serveren, bygger e-posten (dato og tid i Europe/Oslo) og sender via Resend. Sendt e-post logges i `emails` og vises på kunden og avtalen. Systemet mottar ikke e-post; sett `REPLY_TO` hvis svar fra kunder skal gå til en vanlig innboks.

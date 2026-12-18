@@ -12,7 +12,7 @@ service cloud.firestore {
     }
 
     // Kun brukere som har en aktiv profil i /users har tilgang.
-    // Profiler opprettes av en administrator via Cloud Function createUser.
+    // Profiler opprettes av en administrator via /api/create-user.
     function isMember() {
       return signedIn() && exists(profilePath()) && get(profilePath()).data.active == true;
     }
@@ -37,7 +37,7 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read: if isMember();
-      // Opprettes og endres kun av Cloud Functions (Admin SDK).
+      // Opprettes og endres kun av serverfunksjonene i /api (Admin SDK).
       allow write: if false;
     }
 
@@ -60,7 +60,7 @@ service cloud.firestore {
       allow delete: if isMember();
     }
 
-    // Logg over sendte e-poster. Skrives kun av Cloud Functions.
+    // Logg over sendte e-poster. Skrives kun av serverfunksjonene i /api.
     match /emails/{id} {
       allow read: if isMember();
       allow write: if false;

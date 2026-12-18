@@ -1,13 +1,11 @@
 node_modules/
 dist/
-functions/lib/
 .env
 .env.local
 .env.*.local
-functions/.secret.local
-functions/.env.local
 .firebase/
 *-debug.log
 firebase-debug.log*
 firestore-debug.log*
 ui-debug.log*
+.vercel/
