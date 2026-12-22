@@ -62,7 +62,7 @@ export function UsersPage() {
           </p>
         )}
         <div className="table-wrap">
-          <table className="table">
+          <table className="table table--stack">
             <thead>
               <tr>
                 <th scope="col">Navn</th>
@@ -85,8 +85,8 @@ export function UsersPage() {
                         {u.name}
                       </span>
                     </td>
-                    <td className="muted-cell">{u.email}</td>
-                    <td>
+                    <td className="muted-cell" data-label="E-post">{u.email}</td>
+                    <td data-label="Rolle">
                       {self ? (
                         <span className="pill">{u.role === "admin" ? "Admin" : "Bruker"}</span>
                       ) : (
@@ -103,8 +103,8 @@ export function UsersPage() {
                         </div>
                       )}
                     </td>
-                    <td className={u.active ? "text-success" : "muted-cell"}>{u.active ? "Aktiv" : "Deaktivert"}</td>
-                    <td>
+                    <td className={u.active ? "text-success" : "muted-cell"} data-label="Status">{u.active ? "Aktiv" : "Deaktivert"}</td>
+                    <td className="table__actions">
                       {!self && (
                         <div className="row wrap" style={{ justifyContent: "flex-end", gap: "var(--space-2)" }}>
                           <button type="button" className="btn btn--secondary" disabled={busy === u.id} onClick={() => patch(u, { active: !u.active })}>

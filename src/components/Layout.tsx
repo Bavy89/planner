@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
 import { Avatar } from "./Avatar";
+import { BottomNav } from "./BottomNav";
 
 const ICON = { size: 20, weight: "light" } as const;
 const STORAGE_KEY = "sidenav-expanded";
@@ -91,20 +92,7 @@ export function Layout() {
         <Outlet />
       </main>
 
-      <nav className="bottomnav" aria-label="Hovedmeny">
-        {bottomItems.map((it) => (
-          <NavLink
-            key={it.to}
-            to={it.to}
-            end={it.end}
-            className={({ isActive }) => `bottomnav__item${isActive ? " is-active" : ""}`}
-            aria-label={it.label}
-          >
-            {it.icon}
-            <span className="bottomnav__label">{it.label}</span>
-          </NavLink>
-        ))}
-      </nav>
+      <BottomNav items={bottomItems} />
     </div>
   );
 }

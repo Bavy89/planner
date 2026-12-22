@@ -72,7 +72,7 @@ export function CustomersPage() {
           <p className="empty">{term ? "Ingen treff." : "Ingen kunder ennå. Opprett den første."}</p>
         ) : (
           <div className="table-wrap">
-            <table className="table">
+            <table className="table table--stack">
               <thead>
                 <tr>
                   <th scope="col">Navn</th>
@@ -104,12 +104,12 @@ export function CustomersPage() {
                           {c.name}
                         </a>
                       </td>
-                      <td className="muted-cell">{c.phone || "–"}</td>
-                      <td className="muted-cell">{c.email || "–"}</td>
-                      <td className="muted-cell">{c.vehicle || "–"}</td>
-                      <td className={next ? "" : "muted-cell"}>{next ? fmt(next, "d. MMM 'kl.' HH:mm") : "–"}</td>
+                      <td className="muted-cell" data-label="Telefon">{c.phone || "–"}</td>
+                      <td className="muted-cell" data-label="E-post">{c.email || "–"}</td>
+                      <td className="muted-cell" data-label="Bil">{c.vehicle || "–"}</td>
+                      <td className={next ? "" : "muted-cell"} data-label="Neste avtale">{next ? fmt(next, "d. MMM 'kl.' HH:mm") : "–"}</td>
                       {isAdmin && (
-                        <td style={{ width: 40, paddingTop: 4, paddingBottom: 4 }} onClick={(e) => e.stopPropagation()}>
+                        <td className="table__corner" style={{ width: 40, paddingTop: 4, paddingBottom: 4 }} onClick={(e) => e.stopPropagation()}>
                           <button
                             type="button"
                             className="btn btn--ghost btn--icon"

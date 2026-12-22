@@ -3,21 +3,21 @@
   --bg-base: #f6f7f9;
   --surface: #ffffff;
   --surface-raised: #ffffff;
-  --surface-hover: #f3f2fe;
+  --surface-hover: #eff4f9;
   --surface-sunken: #f6f7f9;
   --border: #e7e7ec;
-  --primary: #6c5ce7;
-  --primary-hover: #5a4bd4;
-  --primary-deep: #4e3fc0;
-  --primary-soft: #eceafd;
-  --primary-text: #6c5ce7;
+  --primary: #1d548c;
+  --primary-hover: #174573;
+  --primary-deep: #11365a;
+  --primary-soft: #e9f1f8;
+  --primary-text: #1d548c;
   --on-primary: #ffffff;
   --success: #16a46b;
   --danger: #e5484d;
   --ink: #1b1b2b;
   --ink-muted: #6b6b7b;
   --ink-subtle: #9a9aa8;
-  --focus-ring: #6c5ce7;
+  --focus-ring: #1d548c;
 
   /* Bunnmeny på mobil: mørk i begge temaer. */
   --nav-bg: #1b1b2b;
@@ -47,7 +47,7 @@
   color-scheme: light;
 }
 
-/* Mørkt tema: varme gråtoner (25231D, 2E2C26, 35332E, E6E6E5) med samme lilla. */
+/* Mørkt tema: varme gråtoner (25231D, 2E2C26, 35332E, E6E6E5) med samme blå (1D548C, fra bgarasjen.no). */
 :root[data-theme="dark"] {
   --bg-base: #25231d;
   --surface: #2e2c26;
@@ -55,18 +55,18 @@
   --surface-hover: #35332e;
   --surface-sunken: #25231d;
   --border: #46443d;
-  --primary: #6c5ce7;
-  --primary-hover: #5a4bd4;
-  --primary-deep: #4e3fc0;
-  --primary-soft: #3e3960;
-  --primary-text: #b3aaf8;
+  --primary: #1d548c;
+  --primary-hover: #256aaf;
+  --primary-deep: #174573;
+  --primary-soft: #2a3f54;
+  --primary-text: #94c2ec;
   --on-primary: #ffffff;
   --success: #3ecb8f;
   --danger: #f58084;
   --ink: #e6e6e5;
   --ink-muted: #b0aea7;
   --ink-subtle: #85837b;
-  --focus-ring: #9d92f4;
+  --focus-ring: #7db3e6;
 
   --nav-bg: #35332e;
   --nav-ink: rgb(230 230 229 / 0.72);

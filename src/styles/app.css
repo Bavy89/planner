@@ -84,6 +84,7 @@ a:hover {
 .shell {
   display: flex;
   min-height: 100vh;
+  min-height: 100dvh;
   padding: var(--space-4);
   gap: var(--space-5);
 }
@@ -323,8 +324,18 @@ a:hover {
     );
   }
 
+  /* Kapselen bak aktiv fane. Plasseres og animeres av BottomNav.tsx. */
+  .bottomnav__pill {
+    position: absolute; left: 0; top: var(--space-3);
+    height: 52px; width: 0; opacity: 0;
+    border-radius: var(--radius-pill);
+    background: var(--nav-active-bg);
+    pointer-events: none;
+  }
+
   /* Inaktive faner deler plassen likt */
   .bottomnav__item {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -335,7 +346,8 @@ a:hover {
     padding: 0;
     border-radius: var(--radius-pill);
     color: var(--nav-ink);
-    transition: background-color var(--transition), color var(--transition);
+    transition: color 200ms ease;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .bottomnav__item:hover {
@@ -348,11 +360,10 @@ a:hover {
     height: 22px;
   }
 
-  /* Aktiv fane: hvit kapsel som tilpasser bredden til teksten uten å klippe den */
+  /* Aktiv fane: ligger over kapselen, som tilpasser bredden til teksten uten å klippe den */
   .bottomnav__item.is-active {
     flex: 0 0 auto;
     padding: 0 18px;
-    background: var(--nav-active-bg);
     color: var(--nav-active-ink);
   }
 
@@ -662,7 +673,8 @@ button.card:hover, a.card:hover { background: var(--surface-hover); border-color
 .combo__meta { font-size: 12px; line-height: 16px; color: var(--ink-muted); }
 
 /* ---------- Tabell ---------- */
-.table-wrap { overflow-x: auto; }
+/* relative: skjult tekst (.sr-only) i brede tabeller skal klippes her, ellers blir hele siden bredere. */
+.table-wrap { position: relative; overflow-x: auto; }
 .table { width: 100%; border-collapse: collapse; }
 .table th {
   text-align: left; font-size: 12px; line-height: 18px; font-weight: 400; color: var(--ink-muted);
@@ -681,6 +693,27 @@ button.card:hover, a.card:hover { background: var(--surface-hover); border-color
 .table tr.is-clickable:hover td { background: var(--surface-hover); }
 .table tr.is-clickable:hover td:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
 .table tr.is-clickable:hover td:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+
+/* Mobil: hver rad blir en blokk med etikett og verdi, så ingen må scrolle sidelengs. */
+@media (max-width: 700px) {
+  .table--stack, .table--stack tbody { display: block; }
+  .table--stack thead { display: none; }
+  .table--stack tr { display: block; position: relative; padding: var(--space-3) 0; border-top: 1px solid var(--border); }
+  .table--stack tr:first-child { border-top: 0; }
+  .table--stack tr td, .table--stack tr.is-clickable:hover td { background: transparent; }
+  .table--stack td {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+    padding: 4px 0; border: 0; text-align: right; overflow-wrap: anywhere;
+  }
+  .table--stack td::before { content: attr(data-label); flex: none; font-size: 12px; line-height: 18px; font-weight: 400; color: var(--ink-muted); }
+  .table--stack td:not([data-label])::before { content: none; }
+  .table--stack td:first-child { min-height: 40px; text-align: left; justify-content: flex-start; }
+  .table--stack td:empty { display: none; }
+  .table--stack td.table__actions { justify-content: flex-end; }
+  /* Én ikonknapp: øverst til høyre i blokken. */
+  .table--stack td.table__corner { position: absolute; top: var(--space-3); right: 0; padding: 0; }
+  .table--stack:has(.table__corner) td:first-child { padding-right: 48px; }
+}
 
 .pill {
   display: inline-flex; align-items: center; gap: var(--space-1);
@@ -710,7 +743,7 @@ button.card:hover, a.card:hover { background: var(--surface-hover); border-color
 /* Valgt uke, brukt i ukesvisningen. */
 .minical__week {
   position: absolute; inset: -2px 0; grid-column: 2 / -1;
-  background: var(--primary-soft); border: 1px solid var(--primary); border-radius: var(--radius-sm);
+  background: var(--primary-soft); border: 1px solid var(--focus-ring); border-radius: var(--radius-sm);
   pointer-events: none;
 }
 .minical__wd { width: 28px; text-align: center; font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: 0.12em; color: var(--ink-muted); }
@@ -732,6 +765,7 @@ button.card:hover, a.card:hover { background: var(--surface-hover); border-color
   content: ""; position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%);
   width: 4px; height: 4px; border-radius: var(--radius-pill); background: var(--ink-muted);
 }
+.minical__day.is-selected.in-week { box-shadow: 0 0 0 1.5px var(--focus-ring); }
 .minical__day.is-selected.has-events::after { background: var(--on-primary); }
 /* Smal sidekolonne på PC: plass til ukenummer. */
 @media (min-width: 1101px) {
@@ -792,7 +826,7 @@ button.card:hover, a.card:hover { background: var(--surface-hover); border-color
 .week__event.type-notat { background: var(--surface-sunken); border-color: var(--border); }
 .week__event .t-label { font-size: 10px; line-height: 14px; }
 .week__event .card__title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.week__now { position: absolute; left: 0; right: 0; height: 2px; background: var(--primary); pointer-events: none; z-index: 2; }
+.week__now { position: absolute; left: 0; right: 0; height: 2px; background: var(--primary-text); pointer-events: none; z-index: 2; }
 
 /* ---------- Månedsvisning ---------- */
 .month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
