@@ -267,6 +267,10 @@ export function updateUser(input: { uid: string; role?: Role; active?: boolean }
   return callApi<{ ok: boolean }>("update-user", input);
 }
 
+export function deleteUser(uid: string) {
+  return callApi<{ ok: boolean }>("delete-user", { uid });
+}
+
 /** Gjør Firebase-feil om til en kort norsk melding. */
 export function errorMessage(e: unknown): string {
   const code = (e as { code?: string })?.code ?? "";
