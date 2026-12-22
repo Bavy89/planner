@@ -591,6 +591,48 @@ button.card:hover, a.card:hover { background: var(--surface-hover); border-color
 .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-muted); pointer-events: none; }
 .search .input { padding-left: 40px; }
 
+/* E-posthode: Til, Kopi, Blindkopi og Emne samlet i én ramme. */
+.mail-fields {
+  padding: 4px 12px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  transition: border-color var(--transition);
+}
+.mail-fields:hover { border-color: var(--ink-subtle); }
+.mail-fields:focus-within { border-color: var(--primary); }
+.mail-fields__row { display: flex; align-items: flex-start; gap: var(--space-2); padding: 4px 0; }
+.mail-fields__row--subject { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--border); }
+.mail-fields__label { flex: none; width: 68px; padding: 3px 0; font-size: 14px; line-height: 22px; color: var(--ink-muted); }
+.mail-fields__toggles { flex: none; display: flex; gap: var(--space-3); padding: 5px 0; }
+.mail-fields__toggles button {
+  padding: 0; border: 0; background: transparent; cursor: pointer;
+  color: var(--primary-text); font-size: 12px; line-height: 18px; font-weight: 600;
+}
+.mail-fields__toggles button:hover { text-decoration: underline; }
+.recipients { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; cursor: text; }
+/* Signaturen slik den legges til nederst i e-posten. */
+.signature-preview {
+  margin: 0; padding: var(--space-3); max-height: 200px; overflow-y: auto;
+  background: var(--surface-sunken); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 14px; line-height: 22px; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere;
+}
+.recipients__chip {
+  display: inline-flex; align-items: center; max-width: 100%;
+  background: var(--primary-soft); border: 1px solid transparent; border-radius: 6px;
+}
+.recipients__chip.is-invalid { background: var(--surface); border-color: var(--danger); color: var(--danger); }
+.recipients__chip button { border: 0; background: transparent; color: inherit; cursor: pointer; }
+.recipients__edit {
+  min-width: 0; padding: 3px 2px 3px 8px; font-size: 14px; line-height: 20px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.recipients__remove { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 6px; }
+.recipients__remove:hover { color: var(--danger); }
+.recipients__input {
+  flex: 1 1 80px; min-width: 0; padding: 3px 4px; border: 0; outline: 0; background: transparent;
+  color: var(--ink); font-size: 14px; line-height: 22px;
+}
+.recipients__input::placeholder { color: var(--ink-subtle); }
+
 /* Kombifelt: tekstinput med forslagsliste (kunde på avtale). */
 .combo { position: relative; }
 .combo__list {
@@ -679,6 +721,9 @@ button.card:hover, a.card:hover { background: var(--surface-hover); border-color
   grid-template-columns: 56px repeat(7, minmax(110px, 1fr));
   min-width: 840px;
 }
+/* Hele døgnet scroller inne i panelet, mens ukedagene står fast øverst. */
+.week-scroll { overflow: auto; height: calc(100vh - 200px); min-height: 360px; max-height: 1420px; }
+.week__head, .week__corner { position: sticky; top: 0; z-index: 3; background: var(--surface); }
 .week__head {
   padding: 0 var(--space-2) var(--space-3);
   display: flex; flex-direction: column; gap: 2px;
@@ -696,6 +741,7 @@ button.card:hover, a.card:hover { background: var(--surface-hover); border-color
 .week__head.is-sunday .num { color: var(--danger); }
 .week__hours { position: relative; }
 .week__hour { height: 56px; font-size: 12px; line-height: 18px; color: var(--ink-muted); transform: translateY(-9px); }
+.week__hour:first-child { transform: none; }
 .week__col { position: relative; border-left: 1px solid var(--border); }
 .week__col.is-sunday { border-left-color: var(--danger); border-right: 1px solid var(--danger); }
 .week__slot {
@@ -740,6 +786,10 @@ button.card:hover, a.card:hover { background: var(--surface-hover); border-color
 .month__cell:hover { background: var(--surface-hover); }
 .month__cell.is-outside { background: var(--surface-sunken); color: var(--ink-subtle); }
 .month__num { font-size: 12px; line-height: 18px; font-weight: 600; }
+/* Søndag markeres med rødt, som i ukesvisningen. */
+.month__cell.is-sunday { border-color: var(--danger); }
+.month__wd.is-sunday,
+.month__cell.is-sunday:not(.is-outside) .month__num { color: var(--danger); }
 .month__cell.is-today .month__num { color: var(--primary); }
 .month__ev {
   font-size: 12px; line-height: 18px; color: var(--ink);

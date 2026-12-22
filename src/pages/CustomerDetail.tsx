@@ -211,6 +211,8 @@ export function CustomerDetail() {
                     </span>
                     <span className="card__meta">
                       {m.sentAt ? fmt(m.sentAt, "d. MMM yyyy 'kl.' HH:mm") : "Sender"} · {m.sentByName} · {m.to}
+                      {m.cc && ` · Kopi: ${m.cc}`}
+                      {m.bcc && ` · Blindkopi: ${m.bcc}`}
                     </span>
                   </div>
                 ))}

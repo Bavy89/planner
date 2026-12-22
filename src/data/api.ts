@@ -78,6 +78,8 @@ function mapEmail(d: QueryDocumentSnapshot<DocumentData>): EmailLog {
     customerId: x.customerId ?? "",
     customerName: x.customerName ?? "",
     to: x.to ?? "",
+    cc: x.cc ?? "",
+    bcc: x.bcc ?? "",
     subject: x.subject ?? "",
     sentByName: x.sentByName ?? "",
     sentAt: toDate(x.sentAt),
@@ -243,8 +245,17 @@ async function callApi<T>(path: string, body: unknown): Promise<T> {
   return data as T;
 }
 
-export function sendAppointmentEmail(appointmentId: string, subject: string, message: string) {
-  return callApi<{ id: string; to: string }>("send-appointment-email", { appointmentId, subject, message });
+export interface AppointmentEmailInput {
+  appointmentId: string;
+  to: string[];
+  cc: string[];
+  bcc: string[];
+  subject: string;
+  message: string;
+}
+
+export function sendAppointmentEmail(input: AppointmentEmailInput) {
+  return callApi<{ id: string; to: string[]; cc: string[]; bcc: string[] }>("send-appointment-email", input);
 }
 
 export interface MyProfileInput {
