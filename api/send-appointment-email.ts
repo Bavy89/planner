@@ -1,4 +1,4 @@
-import { FieldValue, type Timestamp } from "firebase-admin/firestore";
+import { FieldValue } from "firebase-admin/firestore";
 import { Resend } from "resend";
 import { db } from "./_lib/admin.js";
 import { buildAppointmentEmail } from "./_lib/email.js";
@@ -6,7 +6,8 @@ import { EMAIL_RE, handler, HttpError, requireMember, str } from "./_lib/http.js
 
 /**
  * Sender e-post til kunden om en avtale. Kun utgående.
- * Body: { appointmentId: string, message?: string }
+ * Avsenderen skriver selv emne og melding (med egen signatur).
+ * Body: { appointmentId: string, subject?: string, message: string }
  * Miljøvariabler: RESEND_API_KEY, RESEND_FROM, COMPANY_NAME, REPLY_TO
  */
 export const POST = handler(async (req, body) => {
@@ -32,15 +33,13 @@ export const POST = handler(async (req, body) => {
   const to = str(customer.email, 320);
   if (!EMAIL_RE.test(to)) throw new HttpError(400, "Kunden har ingen gyldig e-postadresse.");
 
+  if (!message) throw new HttpError(400, "Skriv en melding før du sender.");
+  const emailSubject = str(body.subject, 200) || company;
+
   const { subject, html, text } = buildAppointmentEmail({
     companyName: company,
-    customerName: str(customer.name, 200),
-    title: str(appt.title, 200),
-    start: (appt.start as Timestamp).toDate(),
-    end: (appt.end as Timestamp).toDate(),
-    vehicle: str(customer.vehicle, 200),
+    subject: emailSubject,
     message,
-    senderName: me.name,
   });
 
   const replyTo = process.env.REPLY_TO;

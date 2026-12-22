@@ -66,3 +66,20 @@ export function initials(name: string): string {
     .map((p) => p[0]!.toUpperCase())
     .join("");
 }
+
+/**
+ * Initial(er) per dag for minikalenderen: tar første avtale per dag og bruker
+ * initialene til ansvarlig (eller kunde). Nøkkel er "yyyy-MM-dd".
+ */
+export function dayInitials(
+  items: { start: Date; assignedName?: string; customerName?: string }[],
+): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const a of items) {
+    const key = fmt(a.start, "yyyy-MM-dd");
+    if (map.has(key)) continue;
+    const name = a.assignedName || a.customerName || "";
+    map.set(key, name ? initials(name) : "•");
+  }
+  return map;
+}

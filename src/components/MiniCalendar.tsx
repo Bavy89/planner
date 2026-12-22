@@ -7,12 +7,14 @@ interface Props {
   selected: Date;
   onSelect: (d: Date) => void;
   eventDays?: Set<string>;
+  /** Initial(er) som vises i en sirkel på dager med avtale (brukes på mobil). */
+  eventInitials?: Map<string, string>;
   onMonthChange?: (month: Date) => void;
 }
 
 export const dayKey = (d: Date) => fmt(d, "yyyy-MM-dd");
 
-export function MiniCalendar({ selected, onSelect, eventDays, onMonthChange }: Props) {
+export function MiniCalendar({ selected, onSelect, eventDays, eventInitials, onMonthChange }: Props) {
   const [month, setMonth] = useState(selected);
   useEffect(() => setMonth(selected), [selected]);
   useEffect(() => onMonthChange?.(month), [month]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -47,6 +49,7 @@ export function MiniCalendar({ selected, onSelect, eventDays, onMonthChange }: P
           ]
             .filter(Boolean)
             .join(" ");
+          const initial = eventInitials?.get(dayKey(d));
           return (
             <button
               key={d.toISOString()}
@@ -56,7 +59,12 @@ export function MiniCalendar({ selected, onSelect, eventDays, onMonthChange }: P
               aria-pressed={isSameDay(d, selected)}
               aria-label={cap(fmt(d, "EEEE d. MMMM"))}
             >
-              {fmt(d, "d")}
+              <span className="minical__num">{fmt(d, "d")}</span>
+              {initial && (
+                <span className="minical__badge" aria-hidden="true">
+                  {initial}
+                </span>
+              )}
             </button>
           );
         })}

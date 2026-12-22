@@ -5,9 +5,12 @@ export type Role = "admin" | "user";
 export interface UserProfile {
   id: string;
   name: string;
+  nickname: string;
+  phone: string;
   email: string;
   role: Role;
   active: boolean;
+  signature: string;
 }
 
 export interface Customer {

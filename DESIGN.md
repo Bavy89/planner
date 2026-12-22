@@ -1,21 +1,21 @@
-# Designretningslinje: Dusk Dashboard
+# Designretningslinje: Lyst dashboard
 
-Gjelder alt UI i prosjektet, også e-postmaler. Tokens ligger i `src/styles/tokens.css`.
+Gjelder alt UI i appen. Tokens ligger i `src/styles/tokens.css`. (E-postmalen har sin egen lyse, nøytrale stil – se `api/_lib/email.ts`.)
 
-Mørkt tema. Rolig, presis, minimalistisk. Dybde via flatefarger, ingen skygger, ingen gradienter, ingen farger utenfor paletten.
+Lyst tema. Rolig, presist, minimalistisk. Dybde via tynne kanter og flatefarger, ingen tunge skygger, ingen gradienter, ingen farger utenfor paletten.
 
-**Farger:** --bg-base #1d1f2b, --surface #252837, --surface-raised #303346, --surface-hover #3a3d52, --surface-sunken #1c1e2b, --border #34364a, --primary #725dd6, --primary-hover #8570e0, --primary-deep #503fa7, --primary-text #a898ee, --on-primary #ffffff, --success #30c27c, --danger #ff6554, --ink #f3f5fa, --ink-muted #9a9db0, --ink-subtle #737581 (kun store/dekorative elementer), --focus-ring #a898ee.
-Regler: primary maks 1–2 ganger per skjerm utenom sidemeny. Lilla tekst = primary-text, aldri primary. Success/danger alltid med tall, ord eller ikon.
+**Farger:** --bg-base #f6f7f9, --surface #ffffff, --surface-raised #ffffff, --surface-hover #f3f2fe, --surface-sunken #f6f7f9, --border #e7e7ec, --primary #6c5ce7, --primary-hover #5a4bd4, --primary-deep #4e3fc0, --primary-soft #eceafd (aktiv/valgt flate), --primary-text #6c5ce7, --on-primary #ffffff, --success #16a46b, --danger #e5484d, --ink #1b1b2b, --ink-muted #6b6b7b, --ink-subtle #9a9aa8 (kun store/dekorative elementer), --focus-ring #6c5ce7.
+Regler: primary (fylt) maks 1–2 ganger per skjerm utenom sidemeny. Aktive menyvalg og event-flater bruker primary-soft med primary-tekst, ikke fylt primary. Success/danger alltid med tall, ord eller ikon.
 
 **Typografi:** Inter, system-ui, sans-serif. display 40/44 700 (-0.01em, nøkkeltall); heading-lg 24/32 700; heading-md 18/26 700; body 14/22 400; body-strong 14/20 600; body-sm 12/18 400; button 14/20 600; label 11/16 600, 0.12em, UPPERCASE, ink-muted.
 
-**Spacing:** 4, 8, 12, 16, 24, 32, 48px. Panelpadding 24, kortpadding 16, mellom paneler 24, mellom kort 12, sidemarg 32.
-**Radius:** sm 8 (knapper, kalenderdager), md 12 (kort, fremdriftsfelt), lg 20 (paneler, banner), pill 999.
-**Kanter:** kun 1px border mellom tabellrader.
+**Spacing:** 4, 8, 12, 16, 24, 32, 48px. Panelpadding 24, kortpadding 16, mellom paneler 24, mellom kort 12, sidemarg 16.
+**Radius:** sm 8 (knapper, kalenderdager), md 10 (kort, fremdriftsfelt), lg 14 (paneler, sidemeny, dialog), pill 999.
+**Kanter:** 1px --border rundt paneler, kort, sidemeny, inputfelt, sekundærknapper og tabellrader. Dette er hovedkilden til dybde.
 
-**Layout:** SideNav 72px i primary (radius-lg, ikoner 20px, aktiv on-primary, avatar nederst, varselprikk 8px danger), sekundærpanel ca. 280px surface, hovedflate bg-base med paneler i rutenett.
-**Komponenter:** Kort = surface-raised/radius-md/16px, tittel body-strong ink, meta body-sm ink-muted, løst = surface-sunken. Tabell = surface/radius-lg, header body-sm ink-muted, rader body-strong ink. Minikalender: 28px celler, valgt dag primary fylt pill med on-primary, ukedager label. Knapper: primary (primary/on-primary/radius-sm/10x24), secondary (surface-raised/ink), ghost (transparent/primary-text), min-høyde 40px, disabled surface/ink-muted.
+**Layout:** SideNav på hvit flate med 1px kant, 72px kollapset / 224px utvidet (radius-lg, ikoner 20px, hvile ink-muted, aktiv primary-soft + primary, avatar nederst). Sekundærpanel ca. 280px surface. Hovedflate bg-base med hvite paneler i rutenett.
+**Komponenter:** Kort = surface/1px border/radius-md/16px, tittel body-strong ink, meta body-sm ink-muted, løst/ferdig = surface-sunken. Tabell = surface/radius-lg, header body-sm ink-muted, rader body-strong ink, 1px border mellom rader. Minikalender: 28px celler, valgt dag primary fylt pill med on-primary, ukedager label. Knapper: primary (primary/on-primary/radius-sm/10x24), secondary (surface + 1px border/ink), ghost (transparent/primary-text), min-høyde 40px, disabled surface-sunken/ink-subtle. Inputfelt: hvit flate med 1px kant, primary kant ved fokus. Dialog: hvit med 1px kant og myk skygge over et halvtransparent mørkt slør.
 **Ikoner:** Lucide (outline, 20px, 1.75px strek). Hvile ink-muted.
-**Interaksjon:** hover surface-hover eller primary-hover, 120ms; fokus 2px ring + 2px avstand; slå av overganger ved prefers-reduced-motion; min treffflate 40x40.
+**Interaksjon:** hover surface-hover eller kant-fremheving, 120ms; fokus 2px ring + 2px avstand (inputfelt: primary kant); slå av overganger ved prefers-reduced-motion; min treffflate 40x40.
 
 **Tone:** Kort, nøytral, handlingsorientert. Etiketter 1–2 ord, kategorietiketter i versaler, tall først, korte verb på knapper (Opprett, Lagre, Åpne). Ingen emoji, ingen utropstegn.

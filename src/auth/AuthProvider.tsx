@@ -40,7 +40,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const x = snap.data();
         setProfile(
           x
-            ? { id: snap.id, name: x.name ?? user.email ?? "", email: x.email ?? "", role: x.role ?? "user", active: x.active !== false }
+            ? {
+                id: snap.id,
+                name: x.name ?? user.email ?? "",
+                nickname: x.nickname ?? "",
+                phone: x.phone ?? "",
+                email: x.email ?? "",
+                role: x.role ?? "user",
+                active: x.active !== false,
+                signature: x.signature ?? "",
+              }
             : null,
         );
         setProfileLoading(false);

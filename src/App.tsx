@@ -7,6 +7,7 @@ import { CustomersPage } from "./pages/CustomersPage";
 import { Dashboard } from "./pages/Dashboard";
 import { Login } from "./pages/Login";
 import { NoAccess } from "./pages/NoAccess";
+import { ProfilePage } from "./pages/ProfilePage";
 import { UsersPage } from "./pages/UsersPage";
 
 function Gate() {
@@ -21,6 +22,7 @@ function Gate() {
         <Route path="kalender" element={<CalendarPage />} />
         <Route path="kunder" element={<CustomersPage />} />
         <Route path="kunder/:id" element={<CustomerDetail />} />
+        <Route path="profil" element={<ProfilePage />} />
         <Route path="brukere" element={<UsersPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
