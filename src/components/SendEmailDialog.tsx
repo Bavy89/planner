@@ -151,8 +151,11 @@ export function SendEmailDialog({ appointment: a, onClose }: { appointment: Appo
       </Field>
       <div className="field">
         <span className="t-label">Signatur</span>
-        {signature ? (
-          <p className="signature-preview">{signature}</p>
+        {signature || profile?.signatureLogo ? (
+          <div className="signature-preview">
+            {signature && <p>{signature}</p>}
+            {profile?.signatureLogo && <img src={profile.signatureLogo} alt="Logo" className="signature-logo" />}
+          </div>
         ) : (
           <p className="t-body-sm muted">
             Du har ingen signatur ennå. <Link to="/profil">Legg den til på profilen din</Link>

@@ -18,6 +18,7 @@ import { useSearchParams } from "react-router-dom";
 import { AppointmentDialog } from "../components/AppointmentDialog";
 import { Field, Select } from "../components/Field";
 import { dayKey, MiniCalendar } from "../components/MiniCalendar";
+import { ThemeButton } from "../components/ThemeButton";
 import { useAppointments, useUsers } from "../data/api";
 import { typeLabel, type Appointment } from "../data/types";
 import { cap, dayInitials, fmt, monthGrid, timeRange, WEEK_OPTS, WEEKDAYS_SHORT, weekDays } from "../lib/dates";
@@ -110,13 +111,16 @@ export function CalendarPage() {
               {title}
             </h1>
           </div>
-          <div className="segmented" role="group" aria-label="Visning">
-            <button type="button" aria-pressed={view === "uke"} onClick={() => setView("uke")}>
-              Uke
-            </button>
-            <button type="button" aria-pressed={view === "maned"} onClick={() => setView("maned")}>
-              Måned
-            </button>
+          <div className="calendar-tools">
+            <div className="segmented" role="group" aria-label="Visning">
+              <button type="button" aria-pressed={view === "uke"} onClick={() => setView("uke")}>
+                Uke
+              </button>
+              <button type="button" aria-pressed={view === "maned"} onClick={() => setView("maned")}>
+                Måned
+              </button>
+            </div>
+            <ThemeButton />
           </div>
         </div>
         {appts.error && <p className="form-error">Kunne ikke hente avtaler.</p>}

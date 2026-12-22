@@ -18,7 +18,7 @@ src/                 Nettapp (React)
   components/        Dialoger, minikalender, skjema
   data/api.ts        Firestore-spørringer og kall til /api
   styles/            Designtokens og CSS
-api/                 Vercel-funksjoner: send-appointment-email, create-user, update-user
+api/                 Vercel-funksjoner: send-appointment-email, save-signature-logo, save-theme, create-user, update-user, delete-user
 firestore.rules      Tilgangsregler
 ```
 
@@ -75,4 +75,4 @@ npm run dev         # app og /api på http://127.0.0.1:5173
 
 ## E-post
 
-`/api/send-appointment-email` henter avtale og kunde på serveren, sender til mottakerne fra dialogen (Til, Kopi og Blindkopi, maks 20 totalt), bygger e-posten (dato og tid i Europe/Oslo) og sender via Resend. Sendt e-post logges i `emails` og vises på kunden og avtalen. Systemet mottar ikke e-post; sett `REPLY_TO` hvis svar fra kunder skal gå til en vanlig innboks.
+`/api/send-appointment-email` henter avtale og kunde på serveren, sender til mottakerne fra dialogen (Til, Kopi og Blindkopi, maks 20 totalt), bygger e-posten (dato og tid i Europe/Oslo) og sender via Resend. Sendt e-post logges i `emails` og vises på kunden og avtalen. Logoen i brukerens signatur lagres som en liten PNG i `users.signatureLogo` (Firebase Storage krever betalt plan) og sendes som innebygd vedlegg. Systemet mottar ikke e-post; sett `REPLY_TO` hvis svar fra kunder skal gå til en vanlig innboks.

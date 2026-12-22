@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
 import { AppointmentDialog } from "../components/AppointmentDialog";
 import { CustomerDialog } from "../components/CustomerDialog";
+import { ThemeButton } from "../components/ThemeButton";
 import { deleteCustomer, errorMessage, updateCustomer, useCustomerAppointments, useCustomerEmails } from "../data/api";
 import type { Appointment, Customer } from "../data/types";
 import { db } from "../firebase";
@@ -90,6 +91,7 @@ export function CustomerDetail() {
             <Plus size={20} strokeWidth={1.75} /> Ny avtale
           </button>
         </div>
+        <ThemeButton />
       </header>
 
       <div className="grid-2">

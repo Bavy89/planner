@@ -1,4 +1,4 @@
-/* Lyst dashboard – designtokens. Ingen farger utenfor denne paletten. */
+/* Designtokens for lyst og mørkt tema. Ingen farger utenfor denne paletten. */
 :root {
   --bg-base: #f6f7f9;
   --surface: #ffffff;
@@ -19,6 +19,15 @@
   --ink-subtle: #9a9aa8;
   --focus-ring: #6c5ce7;
 
+  /* Bunnmeny på mobil: mørk i begge temaer. */
+  --nav-bg: #1b1b2b;
+  --nav-ink: rgb(255 255 255 / 0.68);
+  --nav-active-bg: #ffffff;
+  --nav-active-ink: #1b1b2b;
+
+  --backdrop: rgb(27 27 43 / 0.45);
+  --shadow-color: 27 27 43;
+
   --radius-sm: 8px;
   --radius-md: 10px;
   --radius-lg: 14px;
@@ -36,4 +45,36 @@
   --transition: 120ms ease;
 
   color-scheme: light;
+}
+
+/* Mørkt tema: varme gråtoner (25231D, 2E2C26, 35332E, E6E6E5) med samme lilla. */
+:root[data-theme="dark"] {
+  --bg-base: #25231d;
+  --surface: #2e2c26;
+  --surface-raised: #35332e;
+  --surface-hover: #35332e;
+  --surface-sunken: #25231d;
+  --border: #46443d;
+  --primary: #6c5ce7;
+  --primary-hover: #5a4bd4;
+  --primary-deep: #4e3fc0;
+  --primary-soft: #3e3960;
+  --primary-text: #b3aaf8;
+  --on-primary: #ffffff;
+  --success: #3ecb8f;
+  --danger: #f58084;
+  --ink: #e6e6e5;
+  --ink-muted: #b0aea7;
+  --ink-subtle: #85837b;
+  --focus-ring: #9d92f4;
+
+  --nav-bg: #35332e;
+  --nav-ink: rgb(230 230 229 / 0.72);
+  --nav-active-bg: #e6e6e5;
+  --nav-active-ink: #25231d;
+
+  --backdrop: rgb(0 0 0 / 0.6);
+  --shadow-color: 0 0 0;
+
+  color-scheme: dark;
 }

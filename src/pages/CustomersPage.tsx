@@ -1,8 +1,12 @@
-import { Plus, Search } from "lucide-react";
+import { AlertCircle, Plus, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/AuthProvider";
 import { CustomerDialog } from "../components/CustomerDialog";
-import { useAppointments, useCustomers } from "../data/api";
+import { Dialog } from "../components/Dialog";
+import { ThemeButton } from "../components/ThemeButton";
+import { deleteCustomer, errorMessage, useAppointments, useCustomers } from "../data/api";
+import type { Customer } from "../data/types";
 import { fmt } from "../lib/dates";
 import { addDays, startOfDay } from "date-fns";
 
@@ -11,6 +15,24 @@ export function CustomersPage() {
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   const [creating, setCreating] = useState(false);
+  const { profile } = useAuth();
+  const isAdmin = profile?.role === "admin"; // jf. firestore.rules
+  const [confirmDelete, setConfirmDelete] = useState<Customer | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState("");
+
+  async function remove(c: Customer) {
+    setError("");
+    setDeleting(true);
+    try {
+      await deleteCustomer(c.id);
+      setConfirmDelete(null);
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   const today = useMemo(() => startOfDay(new Date()), []);
   const upcoming = useAppointments(today, addDays(today, 180));
@@ -35,6 +57,7 @@ export function CustomersPage() {
         <button type="button" className="btn btn--primary" onClick={() => setCreating(true)}>
           <Plus size={20} strokeWidth={1.75} /> Ny kunde
         </button>
+        <ThemeButton />
       </header>
 
       <section className="panel">
@@ -59,6 +82,11 @@ export function CustomersPage() {
                   <th scope="col">E-post</th>
                   <th scope="col">Bil</th>
                   <th scope="col">Neste avtale</th>
+                  {isAdmin && (
+                    <th scope="col">
+                      <span className="sr-only">Handlinger</span>
+                    </th>
+                  )}
                 </tr>
               </thead>
               <tbody>
@@ -82,6 +110,23 @@ export function CustomersPage() {
                       <td className="muted-cell">{c.email || "–"}</td>
                       <td className="muted-cell">{c.vehicle || "–"}</td>
                       <td className={next ? "" : "muted-cell"}>{next ? fmt(next, "d. MMM 'kl.' HH:mm") : "–"}</td>
+                      {isAdmin && (
+                        <td style={{ width: 40, paddingTop: 4, paddingBottom: 4 }} onClick={(e) => e.stopPropagation()}>
+                          <button
+                            type="button"
+                            className="btn btn--ghost btn--icon"
+                            style={{ color: "var(--danger)" }}
+                            aria-label={`Slett ${c.name}`}
+                            title="Slett kunde"
+                            onClick={() => {
+                              setError("");
+                              setConfirmDelete(c);
+                            }}
+                          >
+                            <X size={20} strokeWidth={1.75} />
+                          </button>
+                        </td>
+                      )}
                     </tr>
                   );
                 })}
@@ -92,6 +137,41 @@ export function CustomersPage() {
       </section>
 
       {creating && <CustomerDialog onClose={() => setCreating(false)} onCreated={(id) => navigate(`/kunder/${id}`)} />}
+      {confirmDelete && (
+        <Dialog
+          label="Slett kunde"
+          title={confirmDelete.name}
+          onClose={() => (deleting ? undefined : setConfirmDelete(null))}
+          footer={
+            <>
+              <button type="button" className="btn btn--secondary" disabled={deleting} onClick={() => setConfirmDelete(null)}>
+                Avbryt
+              </button>
+              <button type="button" className="btn btn--danger" disabled={deleting} onClick={() => remove(confirmDelete)}>
+                {deleting ? "Sletter" : "Slett kunde"}
+              </button>
+            </>
+          }
+        >
+          <p className="t-body">
+            <strong>Er du sikker på at du vil slette kunden?</strong>
+          </p>
+          <p className="t-body">
+            Kontaktinfo og notater på {confirmDelete.name} slettes permanent. Avtaler blir værende i kalenderen.
+            Handlingen kan ikke angres.
+          </p>
+          {nextByCustomer.has(confirmDelete.id) && (
+            <p className="t-body">
+              Kunden har en kommende avtale {fmt(nextByCustomer.get(confirmDelete.id)!, "d. MMMM 'kl.' HH:mm")}.
+            </p>
+          )}
+          {error && (
+            <p className="form-error" role="alert">
+              <AlertCircle size={16} strokeWidth={1.75} /> {error}
+            </p>
+          )}
+        </Dialog>
+      )}
     </>
   );
 }

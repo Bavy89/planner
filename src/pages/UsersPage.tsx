@@ -4,6 +4,7 @@ import { Navigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
 import { Dialog } from "../components/Dialog";
 import { Field, Select } from "../components/Field";
+import { ThemeButton } from "../components/ThemeButton";
 import { createUser, deleteUser, errorMessage, updateUser, useUsers } from "../data/api";
 import type { Role, UserProfile } from "../data/types";
 
@@ -52,6 +53,7 @@ export function UsersPage() {
         <button type="button" className="btn btn--primary" onClick={() => setCreating(true)}>
           <Plus size={20} strokeWidth={1.75} /> Ny bruker
         </button>
+        <ThemeButton />
       </header>
 
       <section className="panel">

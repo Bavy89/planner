@@ -4,6 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#f6f7f9" />
+    <script>
+      // Setter temaet før siden tegnes, så mørk modus ikke blinker hvitt. Se src/lib/theme.ts.
+      (function () {
+        var c = "light";
+        try { c = localStorage.getItem("theme") || c; } catch (e) {}
+        var dark = c === "dark" || (c === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        if (dark) document.querySelector('meta[name="theme-color"]').content = "#25231d";
+      })();
+    </script>
     <title>Bilgarasjen</title>
   </head>
   <body>

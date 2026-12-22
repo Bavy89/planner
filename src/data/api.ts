@@ -17,7 +17,7 @@ import {
   type QueryDocumentSnapshot,
 } from "firebase/firestore";
 import { auth, db } from "../firebase";
-import type { Appointment, AppointmentType, Customer, EmailLog, Role, UserProfile } from "./types";
+import type { Appointment, AppointmentType, Customer, EmailLog, Role, ThemeChoice, UserProfile } from "./types";
 
 // ---------- Mapping ----------
 
@@ -67,6 +67,8 @@ function mapUser(d: QueryDocumentSnapshot<DocumentData>): UserProfile {
     role: x.role ?? "user",
     active: x.active !== false,
     signature: x.signature ?? "",
+    signatureLogo: x.signatureLogo ?? "",
+    theme: x.theme ?? "light",
   };
 }
 
@@ -268,6 +270,16 @@ export interface MyProfileInput {
 /** Lagrer innlogget brukers egne profilfelt (navn, kallenavn, telefon, signatur – jf. firestore.rules). */
 export async function updateMyProfile(input: MyProfileInput) {
   await updateDoc(doc(db, "users", auth.currentUser!.uid), { ...input });
+}
+
+/** Lagrer logoen i signaturen (PNG data-URL), eller fjerner den med tom streng. */
+export function saveSignatureLogo(image: string) {
+  return callApi<{ ok: boolean }>("save-signature-logo", { image });
+}
+
+/** Lagrer temavalget på innlogget bruker. */
+export function saveTheme(theme: ThemeChoice) {
+  return callApi<{ ok: boolean }>("save-theme", { theme });
 }
 
 export function createUser(input: { name: string; email: string; password: string; role: Role }) {

@@ -1,8 +1,9 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { Resend } from "resend";
 import { db } from "./_lib/admin.js";
-import { buildAppointmentEmail } from "./_lib/email.js";
+import { buildAppointmentEmail, LOGO_CID } from "./_lib/email.js";
 import { handler, HttpError, requireMember, str } from "./_lib/http.js";
+import { parseLogo } from "./_lib/logo.js";
 
 const MAX_RECIPIENTS = 20;
 /** Samme regel som i src/components/RecipientField.tsx. */
@@ -61,10 +62,13 @@ export const POST = handler(async (req, body) => {
   if (!message) throw new HttpError(400, "Skriv en melding før du sender.");
   const emailSubject = str(body.subject, 200) || company;
 
+  const logo = parseLogo((await db().doc(`users/${me.uid}`).get()).data()?.signatureLogo);
+
   const { subject, html, text } = buildAppointmentEmail({
     companyName: company,
     subject: emailSubject,
     message,
+    logo,
   });
 
   const replyTo = process.env.REPLY_TO;
@@ -76,6 +80,9 @@ export const POST = handler(async (req, body) => {
     subject,
     html,
     text,
+    ...(logo
+      ? { attachments: [{ content: logo.base64, filename: "logo.png", contentType: "image/png", contentId: LOGO_CID }] }
+      : {}),
     ...(replyTo ? { replyTo } : {}),
   });
   if (error || !sent) {

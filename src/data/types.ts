@@ -2,6 +2,8 @@ import type { Timestamp } from "firebase/firestore";
 
 export type Role = "admin" | "user";
 
+export type ThemeChoice = "light" | "dark" | "auto";
+
 export interface UserProfile {
   id: string;
   name: string;
@@ -11,6 +13,9 @@ export interface UserProfile {
   role: Role;
   active: boolean;
   signature: string;
+  /** Logo i signaturen som PNG data-URL, eller tom. */
+  signatureLogo: string;
+  theme: ThemeChoice;
 }
 
 export interface Customer {

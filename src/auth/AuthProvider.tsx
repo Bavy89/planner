@@ -3,6 +3,7 @@ import { onAuthStateChanged, signOut, type User } from "firebase/auth";
 import { doc, onSnapshot } from "firebase/firestore";
 import { auth, db } from "../firebase";
 import type { UserProfile } from "../data/types";
+import { syncTheme } from "../lib/theme";
 
 interface AuthState {
   user: User | null;
@@ -49,6 +50,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 role: x.role ?? "user",
                 active: x.active !== false,
                 signature: x.signature ?? "",
+                signatureLogo: x.signatureLogo ?? "",
+                theme: x.theme ?? "light",
               }
             : null,
         );
@@ -60,6 +63,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
     );
   }, [user]);
+
+  // Temaet følger brukeren, også når det endres på en annen enhet.
+  const theme = profile?.theme;
+  useEffect(() => {
+    if (theme) syncTheme(theme);
+  }, [profile?.id, theme]);
 
   const value: AuthState = {
     user,
