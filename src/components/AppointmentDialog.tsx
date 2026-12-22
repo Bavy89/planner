@@ -1,4 +1,4 @@
-import { addHours } from "date-fns";
+import { addDays, addHours, isSameDay, startOfDay } from "date-fns";
 import { AlertCircle, Mail, Pencil, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
@@ -163,7 +163,9 @@ function AppointmentForm({
   const users = useUsers();
 
   const start0 = a?.start ?? initialStart ?? roundToNextHalfHour(new Date());
-  const end0 = a?.end ?? addHours(start0, 1);
+  // Nye avtaler sent på kvelden avsluttes senest ved midnatt.
+  const oneHourLater = addHours(start0, 1);
+  const end0 = a?.end ?? (isSameDay(start0, oneHourLater) ? oneHourLater : startOfDay(oneHourLater));
 
   const initialCustomer =
     (a?.customerId ?? initialCustomerId) ? customers.data.find((c) => c.id === (a?.customerId ?? initialCustomerId)) : undefined;
@@ -209,7 +211,9 @@ function AppointmentForm({
     e.preventDefault();
     setError("");
     const start = fromInputs(date, startTime);
-    const end = fromInputs(date, endTime);
+    // Sluttid 00:00 betyr midnatt på slutten av dagen.
+    const endInput = fromInputs(date, endTime);
+    const end = endTime === "00:00" && startTime !== "00:00" ? addDays(endInput, 1) : endInput;
     if (!title.trim()) return setError("Skriv inn en tittel.");
     if (end < start) return setError("Sluttid må være etter starttid.");
 

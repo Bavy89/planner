@@ -75,4 +75,4 @@ npm run dev         # app og /api på http://127.0.0.1:5173
 
 ## E-post
 
-`/api/send-appointment-email` henter avtale og kunde på serveren, bygger e-posten (dato og tid i Europe/Oslo) og sender via Resend. Sendt e-post logges i `emails` og vises på kunden og avtalen. Systemet mottar ikke e-post; sett `REPLY_TO` hvis svar fra kunder skal gå til en vanlig innboks.
+`/api/send-appointment-email` henter avtale og kunde på serveren, sender til mottakerne fra dialogen (Til, Kopi og Blindkopi, maks 20 totalt), bygger e-posten (dato og tid i Europe/Oslo) og sender via Resend. Sendt e-post logges i `emails` og vises på kunden og avtalen. Systemet mottar ikke e-post; sett `REPLY_TO` hvis svar fra kunder skal gå til en vanlig innboks.

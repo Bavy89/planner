@@ -58,7 +58,10 @@ export interface EmailLog {
   appointmentId: string;
   customerId: string;
   customerName: string;
+  /** Kommaseparerte adresser. */
   to: string;
+  cc: string;
+  bcc: string;
   subject: string;
   sentByName: string;
   sentAt: Date | null;

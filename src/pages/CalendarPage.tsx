@@ -2,7 +2,6 @@ import {
   addDays,
   addMonths,
   addWeeks,
-  differenceInMinutes,
   endOfMonth,
   endOfWeek,
   isSameDay,
@@ -14,7 +13,7 @@ import {
   subWeeks,
 } from "date-fns";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AppointmentDialog } from "../components/AppointmentDialog";
 import { Field, Select } from "../components/Field";
@@ -24,8 +23,9 @@ import { typeLabel, type Appointment } from "../data/types";
 import { cap, dayInitials, fmt, monthGrid, timeRange, WEEK_OPTS, WEEKDAYS_SHORT, weekDays } from "../lib/dates";
 import { AppointmentCard } from "./Dashboard";
 
-const DAY_START = 7; // 07:00
-const DAY_END = 19; // 19:00
+const DAY_HOURS = 24; // Hele døgnet, 00:00–24:00
+const DAY_MIN = DAY_HOURS * 60;
+const SCROLL_TO_HOUR = 7; // Ukesvisningen åpner på 07:00
 const SLOT_MIN = 30;
 const SLOT_PX = 28;
 const PX_PER_MIN = SLOT_PX / SLOT_MIN;
@@ -120,7 +120,7 @@ export function CalendarPage() {
           </div>
         </div>
         {appts.error && <p className="form-error">Kunne ikke hente avtaler.</p>}
-        <div className="table-wrap">
+        <div className={`table-wrap${view === "uke" ? " week-scroll" : ""}`}>
           {view === "uke" ? (
             <WeekView date={date} items={items} onOpen={(a) => setOpen({ appt: a })} onCreate={(start) => setOpen({ start })} />
           ) : (
@@ -160,12 +160,18 @@ function WeekView({
 }) {
   const days = weekDays(date);
   const now = useNow();
-  const slots = ((DAY_END - DAY_START) * 60) / SLOT_MIN;
-  const hours = Array.from({ length: DAY_END - DAY_START }, (_, i) => DAY_START + i);
+  const slots = DAY_MIN / SLOT_MIN;
+  const hours = Array.from({ length: DAY_HOURS }, (_, i) => i);
+
+  const weekRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const scroller = weekRef.current?.parentElement;
+    if (scroller) scroller.scrollTop = SCROLL_TO_HOUR * 60 * PX_PER_MIN - 12; // litt luft så klokkeslettet ikke kuttes
+  }, []);
 
   return (
-    <div className="week">
-      <div />
+    <div className="week" ref={weekRef}>
+      <div className="week__corner" />
       {days.map((d, i) => (
         <div
           key={d.toISOString()}
@@ -186,12 +192,11 @@ function WeekView({
       {days.map((d) => {
         const dayItems = items.filter((a) => isSameDay(a.start, d));
         const lanes = layoutLanes(dayItems);
-        const dayStart = new Date(d);
-        dayStart.setHours(DAY_START, 0, 0, 0);
         return (
           <div key={d.toISOString()} className={`week__col${d.getDay() === 0 ? " is-sunday" : ""}`}>
             {Array.from({ length: slots }, (_, i) => {
-              const start = new Date(dayStart.getTime() + i * SLOT_MIN * 60000);
+              const start = new Date(d);
+              start.setHours(0, i * SLOT_MIN, 0, 0);
               return (
                 <button
                   key={i}
@@ -203,13 +208,14 @@ function WeekView({
                 />
               );
             })}
-            {isSameDay(d, now) && now.getHours() >= DAY_START && now.getHours() < DAY_END && (
-              <div className="week__now" style={{ top: differenceInMinutes(now, dayStart) * PX_PER_MIN }} aria-hidden="true" />
+            {isSameDay(d, now) && (
+              <div className="week__now" style={{ top: minutesInDay(now, d) * PX_PER_MIN }} aria-hidden="true" />
             )}
             {dayItems.map((a) => {
-              const top = Math.max(0, differenceInMinutes(a.start, dayStart)) * PX_PER_MIN;
-              const bottom = Math.min((DAY_END - DAY_START) * 60, Math.max(0, differenceInMinutes(a.end, dayStart))) * PX_PER_MIN;
-              const height = Math.max(SLOT_PX - 4, bottom - top - 2);
+              const startPx = minutesInDay(a.start, d) * PX_PER_MIN;
+              const endPx = minutesInDay(a.end, d) * PX_PER_MIN;
+              const height = Math.max(SLOT_PX - 4, endPx - startPx - 2);
+              const top = Math.min(startPx, DAY_MIN * PX_PER_MIN - height);
               const { lane, of } = lanes.get(a.id)!;
               const width = 100 / of;
               return (
@@ -258,14 +264,21 @@ function MonthView({
   const MAX = 3;
   return (
     <div className="month" style={{ minWidth: 700 }}>
-      {WEEKDAYS_SHORT.map((w) => (
-        <span key={w} className="t-label month__wd">
+      {WEEKDAYS_SHORT.map((w, i) => (
+        <span key={w} className={`t-label month__wd${i === 6 ? " is-sunday" : ""}`}>
           {w}
         </span>
       ))}
       {monthGrid(date).map((d) => {
         const dayItems = items.filter((a) => isSameDay(a.start, d));
-        const cls = ["month__cell", !isSameMonth(d, date) && "is-outside", isSameDay(d, today) && "is-today"].filter(Boolean).join(" ");
+        const cls = [
+          "month__cell",
+          !isSameMonth(d, date) && "is-outside",
+          isSameDay(d, today) && "is-today",
+          d.getDay() === 0 && "is-sunday",
+        ]
+          .filter(Boolean)
+          .join(" ");
         return (
           <div
             key={d.toISOString()}
@@ -327,6 +340,12 @@ function layoutLanes(items: Appointment[]): Map<string, { lane: number; of: numb
   }
   flush();
   return result;
+}
+
+/** Klokkeslett som minutter fra midnatt på gitt dag. Følger klokka, også ved overgang til sommer-/vintertid. */
+function minutesInDay(t: Date, day: Date): number {
+  if (isSameDay(t, day)) return t.getHours() * 60 + t.getMinutes();
+  return t < day ? 0 : DAY_MIN;
 }
 
 function useNow(): Date {
