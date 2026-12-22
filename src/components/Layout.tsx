@@ -1,10 +1,18 @@
-import { CalendarDays, CarFront, LayoutGrid, LogOut, PanelLeftClose, PanelLeftOpen, User, Users, UserCog } from "lucide-react";
+import {
+  CalendarBlankIcon,
+  SidebarSimpleIcon,
+  SignOutIcon,
+  SquaresFourIcon,
+  UserGearIcon,
+  UserIcon,
+  UsersIcon,
+} from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
 import { initials } from "../lib/dates";
 
-const ICON = { size: 20, strokeWidth: 1.75 } as const;
+const ICON = { size: 20, weight: "light" } as const;
 const STORAGE_KEY = "sidenav-expanded";
 
 export function Layout() {
@@ -17,16 +25,16 @@ export function Layout() {
   }, [expanded]);
 
   const items = [
-    { to: "/", label: "Oversikt", icon: <LayoutGrid {...ICON} />, end: true },
-    { to: "/kalender", label: "Kalender", icon: <CalendarDays {...ICON} /> },
-    { to: "/kunder", label: "Kunder", icon: <Users {...ICON} /> },
-    ...(profile?.role === "admin" ? [{ to: "/brukere", label: "Brukere", icon: <UserCog {...ICON} /> }] : []),
+    { to: "/", label: "Oversikt", icon: <SquaresFourIcon {...ICON} />, end: true },
+    { to: "/kalender", label: "Kalender", icon: <CalendarBlankIcon {...ICON} /> },
+    { to: "/kunder", label: "Kunder", icon: <UsersIcon {...ICON} /> },
+    ...(profile?.role === "admin" ? [{ to: "/brukere", label: "Brukere", icon: <UserGearIcon {...ICON} /> }] : []),
   ];
 
   // Bunnmeny på mobil: hovedvalgene + profil. (Logg ut ligger på profilsiden.)
   const bottomItems = [
     ...items,
-    { to: "/profil", label: "Profil", icon: <User {...ICON} />, end: false },
+    { to: "/profil", label: "Profil", icon: <UserIcon {...ICON} />, end: false },
   ];
 
   return (
@@ -34,7 +42,6 @@ export function Layout() {
       <nav className={`sidenav${expanded ? " is-expanded" : ""}`} aria-label="Hovedmeny">
         <div className="sidenav__top">
           <div className="sidenav__brand" title="Bilgarasjen">
-            <CarFront size={24} strokeWidth={1.75} />
             <span className="sidenav__label">Bilgarasjen</span>
           </div>
           <button
@@ -45,7 +52,7 @@ export function Layout() {
             aria-expanded={expanded}
             title={expanded ? "Lukk sidemeny" : "Åpne sidemeny"}
           >
-            {expanded ? <PanelLeftClose {...ICON} /> : <PanelLeftOpen {...ICON} />}
+            <SidebarSimpleIcon {...ICON} />
           </button>
         </div>
 
@@ -66,7 +73,7 @@ export function Layout() {
         <div className="sidenav__spacer" />
 
         <button type="button" className="sidenav__item" onClick={logout} aria-label="Logg ut" title="Logg ut">
-          <LogOut {...ICON} />
+          <SignOutIcon {...ICON} />
           <span className="sidenav__label">Logg ut</span>
         </button>
         <button

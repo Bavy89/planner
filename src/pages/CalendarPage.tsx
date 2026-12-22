@@ -167,7 +167,10 @@ function WeekView({
     <div className="week">
       <div />
       {days.map((d, i) => (
-        <div key={d.toISOString()} className={`week__head${isSameDay(d, now) ? " is-today" : ""}`}>
+        <div
+          key={d.toISOString()}
+          className={`week__head${isSameDay(d, now) ? " is-today" : ""}${d.getDay() === 0 ? " is-sunday" : ""}`}
+        >
           <span className="t-label">{WEEKDAYS_SHORT[i]}</span>
           <span className="num">{fmt(d, "d")}</span>
         </div>
@@ -186,7 +189,7 @@ function WeekView({
         const dayStart = new Date(d);
         dayStart.setHours(DAY_START, 0, 0, 0);
         return (
-          <div key={d.toISOString()} className="week__col">
+          <div key={d.toISOString()} className={`week__col${d.getDay() === 0 ? " is-sunday" : ""}`}>
             {Array.from({ length: slots }, (_, i) => {
               const start = new Date(dayStart.getTime() + i * SLOT_MIN * 60000);
               return (

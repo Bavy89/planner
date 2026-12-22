@@ -125,7 +125,7 @@ a:hover {
   color: var(--primary);
   padding: 0 var(--space-2);
 }
-.sidenav__brand .sidenav__label { font-size: 18px; line-height: 26px; font-weight: 700; color: var(--ink); }
+.sidenav__brand .sidenav__label { font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
 
 .sidenav__toggle {
   width: 40px; height: 40px;
@@ -591,6 +591,26 @@ button.card:hover, a.card:hover { background: var(--surface-hover); border-color
 .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-muted); pointer-events: none; }
 .search .input { padding-left: 40px; }
 
+/* Kombifelt: tekstinput med forslagsliste (kunde på avtale). */
+.combo { position: relative; }
+.combo__list {
+  position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 5;
+  margin: 0; padding: var(--space-1); list-style: none;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  box-shadow: 0 8px 24px rgb(27 27 43 / 0.12);
+  max-height: 240px; overflow-y: auto;
+}
+.combo__item {
+  display: flex; flex-direction: column; gap: 1px;
+  width: 100%; text-align: left; cursor: pointer;
+  padding: var(--space-2) var(--space-3);
+  background: transparent; border: 0; border-radius: 6px;
+  transition: background-color var(--transition);
+}
+.combo__item:hover { background: var(--surface-hover); }
+.combo__name { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ink); }
+.combo__meta { font-size: 12px; line-height: 16px; color: var(--ink-muted); }
+
 /* ---------- Tabell ---------- */
 .table-wrap { overflow-x: auto; }
 .table { width: 100%; border-collapse: collapse; }
@@ -665,9 +685,19 @@ button.card:hover, a.card:hover { background: var(--surface-hover); border-color
 }
 .week__head .num { font-size: 18px; line-height: 26px; font-weight: 700; }
 .week__head.is-today .num { color: var(--primary-text); }
+/* Søndag markeres med rødt. */
+.week__head.is-sunday {
+  border-left: 1px solid var(--danger);
+  border-right: 1px solid var(--danger);
+  border-top: 1px solid var(--danger);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+.week__head.is-sunday .t-label,
+.week__head.is-sunday .num { color: var(--danger); }
 .week__hours { position: relative; }
 .week__hour { height: 56px; font-size: 12px; line-height: 18px; color: var(--ink-muted); transform: translateY(-9px); }
 .week__col { position: relative; border-left: 1px solid var(--border); }
+.week__col.is-sunday { border-left-color: var(--danger); border-right: 1px solid var(--danger); }
 .week__slot {
   display: block; width: 100%;
   height: 28px; border: 0; background: transparent; cursor: pointer;
@@ -691,7 +721,7 @@ button.card:hover, a.card:hover { background: var(--surface-hover); border-color
 .week__event.type-notat { background: var(--surface-sunken); border-color: var(--border); }
 .week__event .t-label { font-size: 10px; line-height: 14px; }
 .week__event .card__title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.week__now { position: absolute; left: 0; right: 0; height: 2px; background: var(--danger); pointer-events: none; z-index: 2; }
+.week__now { position: absolute; left: 0; right: 0; height: 2px; background: var(--primary); pointer-events: none; z-index: 2; }
 
 /* ---------- Månedsvisning ---------- */
 .month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
