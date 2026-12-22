@@ -17,6 +17,7 @@ import {
   type QueryDocumentSnapshot,
 } from "firebase/firestore";
 import { auth, db } from "../firebase";
+import type { Crop } from "../lib/images";
 import type { Appointment, AppointmentType, Customer, EmailLog, Role, ThemeChoice, UserProfile } from "./types";
 
 // ---------- Mapping ----------
@@ -278,9 +279,18 @@ export function saveSignatureLogo(image: string) {
   return callApi<{ ok: boolean }>("save-signature-logo", { image });
 }
 
-/** Lagrer profilbildet (JPEG data-URL), eller fjerner det med tom streng. */
-export function saveProfilePhoto(image: string) {
-  return callApi<{ ok: boolean }>("save-profile-photo", { image });
+/** Lagrer profilbildet: ferdig utsnitt, originalen og hvor utsnittet er (JPEG data-URL-er). */
+export function saveProfilePhoto(input: { image: string; source: string; crop: Crop }) {
+  return callApi<{ ok: boolean }>("save-profile-photo", input);
+}
+
+export function removeProfilePhoto() {
+  return callApi<{ ok: boolean }>("save-profile-photo", { image: "" });
+}
+
+/** Originalen bak eget profilbilde. source er null for bilder lagret før utsnitt kunne justeres. */
+export function getProfilePhoto() {
+  return callApi<{ source: string | null; crop: Crop | null }>("get-profile-photo", {});
 }
 
 /** Lagrer temavalget på innlogget bruker. */

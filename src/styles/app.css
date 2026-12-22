@@ -209,6 +209,27 @@ a:hover {
 .avatar { overflow: hidden; }
 .avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .avatar--lg { width: 88px; height: 88px; font-size: 26px; }
+/* Profilbildet på profilsiden: trykk for å justere utsnittet. */
+.photo-btn { position: relative; flex: none; padding: 0; border: 0; border-radius: var(--radius-pill); background: none; cursor: pointer; }
+.photo-btn .avatar { transition: opacity var(--transition); }
+.photo-btn:hover .avatar, .photo-btn:disabled .avatar { opacity: 0.8; }
+.photo-btn__badge {
+  position: absolute; right: 0; bottom: 0; width: 28px; height: 28px;
+  display: grid; place-items: center; border-radius: var(--radius-pill);
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+}
+.crop {
+  position: relative; align-self: center; flex: none; width: min(300px, 100%); aspect-ratio: 1;
+  overflow: hidden; border-radius: var(--radius-md); background: var(--surface-sunken);
+  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.crop:active { cursor: grabbing; }
+.crop img { position: absolute; max-width: none; pointer-events: none; }
+.crop__circle {
+  position: absolute; inset: 0; border-radius: var(--radius-pill); pointer-events: none;
+  border: 2px solid #ffffff; box-shadow: 0 0 0 200px rgb(0 0 0 / 0.55);
+}
+.range { width: 100%; height: 40px; margin: 0; accent-color: var(--focus-ring); cursor: pointer; }
 .sidenav .avatar { background: var(--primary); color: var(--on-primary); }
 
 .main {
@@ -230,6 +251,9 @@ a:hover {
   gap: var(--space-4);
   flex-wrap: wrap;
 }
+/* Hilsen med profilbilde på oversikten. */
+.page-header__person { display: flex; align-items: center; gap: var(--space-4); min-width: 0; }
+.page-header__person .avatar { width: 56px; height: 56px; font-size: 18px; }
 .page-header__titles { display: flex; flex-direction: column; gap: var(--space-1); }
 
 .with-aside {

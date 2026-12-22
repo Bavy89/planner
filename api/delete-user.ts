@@ -18,5 +18,6 @@ export const POST = handler(async (req, body) => {
     if ((e as { code?: string }).code !== "auth/user-not-found") throw e;
   }
   await ref.delete();
+  await db().doc(`profilePhotos/${uid}`).delete();
   return { ok: true };
 });

@@ -18,7 +18,7 @@ src/                 Nettapp (React)
   components/        Dialoger, minikalender, skjema
   data/api.ts        Firestore-spørringer og kall til /api
   styles/            Designtokens og CSS
-api/                 Vercel-funksjoner: send-appointment-email, save-signature-logo, save-theme, save-profile-photo, create-user, update-user, delete-user
+api/                 Vercel-funksjoner: send-appointment-email, save-signature-logo, save-theme, save-profile-photo, get-profile-photo, create-user, update-user, delete-user
 firestore.rules      Tilgangsregler
 ```
 
@@ -32,6 +32,7 @@ Serverfunksjonene sjekker brukerens Firebase-innlogging (ID-token) og at brukere
 | `customers`    | `name`, `email`, `phone`, `vehicle`, `notes`                            | Innloggede brukere      |
 | `appointments` | `title`, `type`, `start`, `end`, `customerId`, `assignedTo`, `notes` …  | Innloggede brukere      |
 | `emails`       | Logg over sendte e-poster                                               | Kun serverfunksjonene   |
+| `profilePhotos` | Originalen bak hver brukers profilbilde, og valgt utsnitt               | Kun serverfunksjonene   |
 
 ## Oppsett første gang
 

@@ -1,11 +1,12 @@
-import { AlertCircle, Check } from "lucide-react";
+import { AlertCircle, Check, Crop as CropIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuth } from "../auth/AuthProvider";
 import { Avatar } from "../components/Avatar";
 import { Field } from "../components/Field";
 import { ImageUpload } from "../components/ImageUpload";
-import { errorMessage, saveProfilePhoto, saveSignatureLogo, updateMyProfile } from "../data/api";
-import { fileToLogo, fileToPhoto } from "../lib/images";
+import { PhotoCropDialog } from "../components/PhotoCropDialog";
+import { errorMessage, getProfilePhoto, removeProfilePhoto, saveSignatureLogo, updateMyProfile } from "../data/api";
+import { fileToLogo, fileToPhotoSource, type Crop } from "../lib/images";
 import type { ThemeChoice } from "../data/types";
 import { setTheme, useTheme } from "../lib/theme";
 
@@ -25,6 +26,9 @@ export function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
+  const [cropping, setCropping] = useState<{ source: string; crop: Crop | null } | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState("");
 
   useEffect(() => {
     if (!profile) return;
@@ -67,6 +71,24 @@ export function ProfilePage() {
     }
   }
 
+  /** Trykk på sirkelen: juster utsnittet, eller velg bilde hvis det mangler. */
+  async function openPhoto(photo: string) {
+    if (!photo) {
+      document.getElementById("profile-photo")?.click();
+      return;
+    }
+    setPhotoError("");
+    setPhotoBusy(true);
+    try {
+      const { source, crop } = await getProfilePhoto();
+      setCropping({ source: source ?? photo, crop });
+    } catch (e) {
+      setPhotoError(errorMessage(e));
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
+
   return (
     <>
       <header className="page-header">
@@ -83,17 +105,37 @@ export function ProfilePage() {
         <div className="field">
           <span className="t-label">Profilbilde</span>
           <div className="row wrap" style={{ gap: "var(--space-4)" }}>
-            <Avatar name={profile.nickname || profile.name} photo={profile.photo} large />
+            <button
+              type="button"
+              className="photo-btn"
+              onClick={() => openPhoto(profile.photo)}
+              disabled={photoBusy}
+              aria-label={profile.photo ? "Juster utsnitt av profilbildet" : "Last opp profilbilde"}
+              title={profile.photo ? "Juster utsnitt" : "Last opp bilde"}
+            >
+              <Avatar name={profile.nickname || profile.name} photo={profile.photo} large />
+              {profile.photo && (
+                <span className="photo-btn__badge">
+                  <CropIcon size={14} strokeWidth={2} />
+                </span>
+              )}
+            </button>
             <div className="stack" style={{ flex: 1, minWidth: 200, gap: "var(--space-2)" }}>
               <ImageUpload
                 noun="bilde"
                 hasImage={!!profile.photo}
                 accept="image/png,image/jpeg,image/webp"
                 formats="PNG, JPG eller WebP"
-                convert={fileToPhoto}
-                save={saveProfilePhoto}
+                inputId="profile-photo"
+                convert={fileToPhotoSource}
+                save={async (image) => (image ? setCropping({ source: image, crop: null }) : removeProfilePhoto())}
               />
-              <p className="t-body-sm muted">PNG, JPG eller WebP. Beskjæres til en sirkel fra midten og lagres med en gang.</p>
+              <p className="t-body-sm muted">PNG, JPG eller WebP. Trykk på bildet for å justere utsnittet.</p>
+              {photoError && (
+                <p className="form-error" role="alert">
+                  <AlertCircle size={16} strokeWidth={1.75} /> {photoError}
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -208,6 +250,7 @@ export function ProfilePage() {
         </div>
         <p className="t-body-sm muted">Lagres på brukeren din og gjelder på alle enheter. Automatisk følger innstillingen på telefonen eller PC-en.</p>
       </section>
+      {cropping && <PhotoCropDialog source={cropping.source} initialCrop={cropping.crop} onClose={() => setCropping(null)} />}
     </>
   );
 }

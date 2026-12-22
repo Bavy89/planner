@@ -13,10 +13,12 @@ interface Props {
   convert: (file: File) => Promise<string>;
   /** Lagrer data-URL-en, eller fjerner bildet ved tom streng. */
   save: (image: string) => Promise<unknown>;
+  /** Id på filfeltet, så andre elementer kan åpne filvelgeren. */
+  inputId?: string;
 }
 
-/** Knapper for å laste opp, bytte og fjerne et bilde. Lagres med en gang. */
-export function ImageUpload({ noun, hasImage, accept, formats, convert, save }: Props) {
+/** Knapper for å laste opp, bytte og fjerne et bilde. */
+export function ImageUpload({ noun, hasImage, accept, formats, convert, save, inputId }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -49,7 +51,7 @@ export function ImageUpload({ noun, hasImage, accept, formats, convert, save }: 
 
   return (
     <>
-      <input ref={fileRef} type="file" accept={accept} onChange={pick} hidden aria-label={`Velg ${noun}`} />
+      <input id={inputId} ref={fileRef} type="file" accept={accept} onChange={pick} hidden aria-label={`Velg ${noun}`} />
       <div className="row wrap">
         <button type="button" className="btn btn--secondary" onClick={() => fileRef.current?.click()} disabled={busy}>
           <Upload size={13} strokeWidth={2.25} />

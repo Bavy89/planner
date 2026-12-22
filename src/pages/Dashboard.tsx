@@ -2,6 +2,7 @@ import { addDays, endOfMonth, endOfWeek, isSameDay, startOfDay, startOfMonth, st
 import { CalendarClock, Mail, Plus, StickyNote, Users, Wrench } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useAuth } from "../auth/AuthProvider";
+import { Avatar } from "../components/Avatar";
 import { AppointmentDialog } from "../components/AppointmentDialog";
 import { dayKey, MiniCalendar } from "../components/MiniCalendar";
 import { useAppointments, useCustomers } from "../data/api";
@@ -51,11 +52,14 @@ export function Dashboard() {
   return (
     <>
       <header className="page-header">
-        <div className="page-header__titles">
-          <span className="t-label">{cap(fmt(now, "EEEE d. MMMM"))}</span>
-          <h1 className="t-heading-lg">
-            {greeting}, {profile?.name.split(" ")[0]}
-          </h1>
+        <div className="page-header__person">
+          <Avatar name={profile?.nickname || profile?.name || ""} photo={profile?.photo ?? ""} />
+          <div className="page-header__titles">
+            <span className="t-label">{cap(fmt(now, "EEEE d. MMMM"))}</span>
+            <h1 className="t-heading-lg">
+              {greeting}, {profile?.name.split(" ")[0]}
+            </h1>
+          </div>
         </div>
         <button type="button" className="btn btn--primary" onClick={() => setOpen("new")}>
           <Plus size={20} strokeWidth={1.75} /> Ny avtale
