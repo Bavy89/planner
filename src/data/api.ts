@@ -58,7 +58,16 @@ function mapAppointment(d: QueryDocumentSnapshot<DocumentData>): Appointment {
 
 function mapUser(d: QueryDocumentSnapshot<DocumentData>): UserProfile {
   const x = d.data();
-  return { id: d.id, name: x.name ?? "", email: x.email ?? "", role: x.role ?? "user", active: x.active !== false };
+  return {
+    id: d.id,
+    name: x.name ?? "",
+    nickname: x.nickname ?? "",
+    phone: x.phone ?? "",
+    email: x.email ?? "",
+    role: x.role ?? "user",
+    active: x.active !== false,
+    signature: x.signature ?? "",
+  };
 }
 
 function mapEmail(d: QueryDocumentSnapshot<DocumentData>): EmailLog {
@@ -234,8 +243,20 @@ async function callApi<T>(path: string, body: unknown): Promise<T> {
   return data as T;
 }
 
-export function sendAppointmentEmail(appointmentId: string, message: string) {
-  return callApi<{ id: string; to: string }>("send-appointment-email", { appointmentId, message });
+export function sendAppointmentEmail(appointmentId: string, subject: string, message: string) {
+  return callApi<{ id: string; to: string }>("send-appointment-email", { appointmentId, subject, message });
+}
+
+export interface MyProfileInput {
+  name: string;
+  nickname: string;
+  phone: string;
+  signature: string;
+}
+
+/** Lagrer innlogget brukers egne profilfelt (navn, kallenavn, telefon, signatur – jf. firestore.rules). */
+export async function updateMyProfile(input: MyProfileInput) {
+  await updateDoc(doc(db, "users", auth.currentUser!.uid), { ...input });
 }
 
 export function createUser(input: { name: string; email: string; password: string; role: Role }) {

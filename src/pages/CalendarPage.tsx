@@ -21,7 +21,7 @@ import { Field, Select } from "../components/Field";
 import { dayKey, MiniCalendar } from "../components/MiniCalendar";
 import { useAppointments, useUsers } from "../data/api";
 import { typeLabel, type Appointment } from "../data/types";
-import { cap, fmt, monthGrid, timeRange, WEEK_OPTS, WEEKDAYS_SHORT, weekDays } from "../lib/dates";
+import { cap, dayInitials, fmt, monthGrid, timeRange, WEEK_OPTS, WEEKDAYS_SHORT, weekDays } from "../lib/dates";
 import { AppointmentCard } from "./Dashboard";
 
 const DAY_START = 7; // 07:00
@@ -53,6 +53,7 @@ export function CalendarPage() {
   const users = useUsers();
   const items = assignee ? appts.data.filter((a) => a.assignedTo === assignee) : appts.data;
   const eventDays = new Set(items.map((a) => dayKey(a.start)));
+  const eventInitials = dayInitials(items);
 
   const step = (dir: 1 | -1) => {
     if (view === "uke") setDate(dir === 1 ? addWeeks(date, 1) : subWeeks(date, 1));
@@ -72,7 +73,7 @@ export function CalendarPage() {
         <button type="button" className="btn btn--primary btn--block" onClick={() => setOpen({ start: withHour(date, 9) })}>
           <Plus size={20} strokeWidth={1.75} /> Ny avtale
         </button>
-        <MiniCalendar selected={date} onSelect={setDate} eventDays={eventDays} />
+        <MiniCalendar selected={date} onSelect={setDate} eventDays={eventDays} eventInitials={eventInitials} />
         <Field label="Ansvarlig" htmlFor="cal-assignee">
           <Select id="cal-assignee" value={assignee} onChange={(e) => setAssignee(e.target.value)}>
             <option value="">Alle</option>

@@ -1,26 +1,27 @@
-/* Dusk Dashboard – designtokens. Ingen farger utenfor denne paletten. */
+/* Lyst dashboard – designtokens. Ingen farger utenfor denne paletten. */
 :root {
-  --bg-base: #1d1f2b;
-  --surface: #252837;
-  --surface-raised: #303346;
-  --surface-hover: #3a3d52;
-  --surface-sunken: #1c1e2b;
-  --border: #34364a;
-  --primary: #725dd6;
-  --primary-hover: #8570e0;
-  --primary-deep: #503fa7;
-  --primary-text: #a898ee;
+  --bg-base: #f6f7f9;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-hover: #f3f2fe;
+  --surface-sunken: #f6f7f9;
+  --border: #e7e7ec;
+  --primary: #6c5ce7;
+  --primary-hover: #5a4bd4;
+  --primary-deep: #4e3fc0;
+  --primary-soft: #eceafd;
+  --primary-text: #6c5ce7;
   --on-primary: #ffffff;
-  --success: #30c27c;
-  --danger: #ff6554;
-  --ink: #f3f5fa;
-  --ink-muted: #9a9db0;
-  --ink-subtle: #737581;
-  --focus-ring: #a898ee;
+  --success: #16a46b;
+  --danger: #e5484d;
+  --ink: #1b1b2b;
+  --ink-muted: #6b6b7b;
+  --ink-subtle: #9a9aa8;
+  --focus-ring: #6c5ce7;
 
   --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
   --radius-pill: 999px;
 
   --space-1: 4px;
@@ -34,5 +35,5 @@
   --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --transition: 120ms ease;
 
-  color-scheme: dark;
+  color-scheme: light;
 }

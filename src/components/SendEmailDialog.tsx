@@ -1,16 +1,18 @@
 import { doc, getDoc } from "firebase/firestore";
 import { AlertCircle, Check, Info, Send } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useAuth } from "../auth/AuthProvider";
 import { errorMessage, sendAppointmentEmail } from "../data/api";
 import type { Appointment } from "../data/types";
 import { db } from "../firebase";
-import { cap, fmt, timeRange } from "../lib/dates";
 import { Dialog } from "./Dialog";
 import { Field } from "./Field";
 
 export function SendEmailDialog({ appointment: a, onClose }: { appointment: Appointment; onClose: () => void }) {
+  const { profile } = useAuth();
   const [to, setTo] = useState<string | null>(null);
-  const [message, setMessage] = useState("");
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState(profile?.signature ? `\n\n${profile.signature}` : "");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [sentTo, setSentTo] = useState("");
@@ -27,7 +29,7 @@ export function SendEmailDialog({ appointment: a, onClose }: { appointment: Appo
     setError("");
     setSending(true);
     try {
-      const res = await sendAppointmentEmail(a.id, message.trim());
+      const res = await sendAppointmentEmail(a.id, subject.trim(), message.trim());
       setSentTo(res.to);
     } catch (e) {
       setError(errorMessage(e));
@@ -48,6 +50,7 @@ export function SendEmailDialog({ appointment: a, onClose }: { appointment: Appo
   }
 
   const missingEmail = to === "";
+  const noMessage = message.trim().length === 0;
 
   return (
     <Dialog
@@ -59,7 +62,7 @@ export function SendEmailDialog({ appointment: a, onClose }: { appointment: Appo
           <button type="button" className="btn btn--secondary" onClick={onClose}>
             Avbryt
           </button>
-          <button type="button" className="btn btn--primary" onClick={send} disabled={sending || !to}>
+          <button type="button" className="btn btn--primary" onClick={send} disabled={sending || !to || noMessage}>
             <Send size={20} strokeWidth={1.75} /> {sending ? "Sender" : "Send"}
           </button>
         </>
@@ -68,27 +71,32 @@ export function SendEmailDialog({ appointment: a, onClose }: { appointment: Appo
       <dl className="detail-list">
         <dt>Til</dt>
         <dd>{to === null ? <span className="muted">Henter</span> : to || <span className="text-danger">Mangler e-post</span>}</dd>
-        <dt>Avtale</dt>
-        <dd>{a.title}</dd>
-        <dt>Tid</dt>
-        <dd>
-          {cap(fmt(a.start, "EEEE d. MMMM"))}, {timeRange(a.start, a.end)}
-        </dd>
       </dl>
-      <Field label="Melding (valgfritt)" htmlFor="email-msg">
+      <Field label="Emne" htmlFor="email-subject">
+        <input
+          id="email-subject"
+          className="input"
+          value={subject}
+          onChange={(e) => setSubject(e.target.value)}
+          placeholder="F.eks. Avtale hos Bilgarasjen"
+          maxLength={200}
+        />
+      </Field>
+      <Field label="Melding" htmlFor="email-msg">
         <textarea
           id="email-msg"
           className="textarea"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="F.eks. Husk å ta med vognkort."
+          placeholder="Skriv meldingen til kunden."
+          rows={10}
           maxLength={4000}
         />
       </Field>
       <div className="notice">
         <Info size={20} strokeWidth={1.75} className="muted" />
         <p className="t-body-sm muted">
-          Kunden får en bekreftelse med dato, tid og hva avtalen gjelder. Systemet sender kun e-post ut og tar ikke imot svar.
+          Du skriver selv emne og melding. Signaturen din er fylt inn nederst. Systemet sender kun e-post ut og tar ikke imot svar.
         </p>
       </div>
       {missingEmail && (

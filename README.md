@@ -8,7 +8,7 @@ Felles kalender, kundeoversikt og utgående e-post for Bilgarasjen. Erstatter Ou
 - **E-post til kunde** om kommende avtale via Resend. Kun utgående. API-nøkkelen ligger i en Vercel-funksjon, aldri i nettleseren.
 - **Brukere** (kun admin): opprette brukere, endre rolle, deaktivere.
 
-Teknologi: React + Vite + TypeScript på **Vercel** (nettside og serverfunksjoner i `/api`), **Firebase på gratisplanen (Spark)** for innlogging og database, og Resend for e-post. Design følger *Dusk Dashboard* (se [DESIGN.md](DESIGN.md)).
+Teknologi: React + Vite + TypeScript på **Vercel** (nettside og serverfunksjoner i `/api`), **Firebase på gratisplanen (Spark)** for innlogging og database, og Resend for e-post. Design følger et lyst dashboard-tema (se [DESIGN.md](DESIGN.md)).
 
 ## Struktur
 

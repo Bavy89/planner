@@ -35,10 +35,22 @@ service cloud.firestore {
         && (!('notes' in d) || (d.notes is string && d.notes.size() <= 20000));
     }
 
+    function validOwnProfile(d) {
+      return (!('name' in d) || (d.name is string && d.name.size() > 0 && d.name.size() <= 200))
+        && (!('nickname' in d) || (d.nickname is string && d.nickname.size() <= 100))
+        && (!('phone' in d) || (d.phone is string && d.phone.size() <= 40))
+        && (!('signature' in d) || (d.signature is string && d.signature.size() <= 2000));
+    }
+
     match /users/{uid} {
       allow read: if isMember();
-      // Opprettes og endres kun av serverfunksjonene i /api (Admin SDK).
-      allow write: if false;
+      // Opprettes og slettes kun av serverfunksjonene i /api (Admin SDK).
+      allow create, delete: if false;
+      // En bruker kan oppdatere sine egne profilfelt – men ikke rolle, aktiv-status eller e-post.
+      allow update: if isMember() && uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['name', 'nickname', 'phone', 'signature'])
+        && validOwnProfile(request.resource.data);
     }
 
     match /customers/{id} {

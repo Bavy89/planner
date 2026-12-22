@@ -1,12 +1,19 @@
 import { addDays, endOfMonth, endOfWeek, isSameDay, startOfDay, startOfMonth, startOfWeek } from "date-fns";
-import { Mail, Plus } from "lucide-react";
+import { CalendarClock, Mail, Plus, StickyNote, Users, Wrench } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useAuth } from "../auth/AuthProvider";
 import { AppointmentDialog } from "../components/AppointmentDialog";
 import { dayKey, MiniCalendar } from "../components/MiniCalendar";
 import { useAppointments, useCustomers } from "../data/api";
-import { typeLabel, type Appointment } from "../data/types";
-import { cap, dayLabel, fmt, timeRange, WEEK_OPTS } from "../lib/dates";
+import { typeLabel, type Appointment, type AppointmentType } from "../data/types";
+import { cap, dayInitials, dayLabel, fmt, timeRange, WEEK_OPTS } from "../lib/dates";
+
+const TYPE_ICON: Record<AppointmentType, typeof Users> = {
+  mote: Users,
+  service: Wrench,
+  notat: StickyNote,
+  annet: CalendarClock,
+};
 
 export function Dashboard() {
   const { profile } = useAuth();
@@ -35,6 +42,7 @@ export function Dashboard() {
   const weekCount = appts.data.filter((a) => a.start >= startOfWeek(today, WEEK_OPTS) && a.start <= weekEnd).length;
   const upcoming = appts.data.filter((a) => a.end >= now && a.start < addDays(today, 14));
   const eventDays = new Set(appts.data.map((a) => dayKey(a.start)));
+  const eventInitials = dayInitials(appts.data);
   const selectedItems = appts.data.filter((a) => isSameDay(a.start, selected));
 
   const groups = groupByDay(upcoming);
@@ -90,7 +98,7 @@ export function Dashboard() {
           <h2 id="cal-h" className="t-heading-md">
             Kalender
           </h2>
-          <MiniCalendar selected={selected} onSelect={setSelected} eventDays={eventDays} onMonthChange={setCalMonth} />
+          <MiniCalendar selected={selected} onSelect={setSelected} eventDays={eventDays} eventInitials={eventInitials} onMonthChange={setCalMonth} />
           <div className="stack">
             <span className="t-label">{dayLabel(selected)}</span>
             {selectedItems.length === 0 ? (
@@ -125,22 +133,27 @@ function Stat({ label, value, hint }: { label: string; value: number; hint: stri
 
 export function AppointmentCard({ a, onClick, showDate }: { a: Appointment; onClick: () => void; showDate?: boolean }) {
   const past = a.end < new Date();
+  const TypeIcon = TYPE_ICON[a.type] ?? CalendarClock;
   return (
-    <button type="button" className={`card${past ? " is-resolved" : ""}`} onClick={onClick}>
-      <span className="card__title">{a.title}</span>
-      <span className="card__meta">
-        <span>{showDate ? `${fmt(a.start, "d. MMM")} · ` : ""}{timeRange(a.start, a.end)}</span>
-        {a.customerName && <span>· {a.customerName}</span>}
-        {a.assignedName && <span>· {a.assignedName}</span>}
-        {a.lastEmailSentAt && (
-          <span className="row" style={{ gap: 4 }} title="E-post sendt">
-            · <Mail size={12} strokeWidth={1.75} /> Sendt
-          </span>
-        )}
+    <button type="button" className={`card card--appt${past ? " is-resolved" : ""}`} onClick={onClick}>
+      <span className="card__icon" aria-hidden="true">
+        <TypeIcon size={20} strokeWidth={1.75} />
       </span>
-      <span className="pill" style={{ marginTop: 6, alignSelf: "flex-start" }}>
-        {typeLabel(a.type)}
+      <span className="card__body">
+        <span className="card__title">{a.title}</span>
+        <span className="card__meta">
+          <span className="card__time-inline">{showDate ? `${fmt(a.start, "d. MMM")} · ` : ""}{timeRange(a.start, a.end)}</span>
+          {a.customerName && <span>{a.customerName}</span>}
+          {a.assignedName && <span>{a.assignedName}</span>}
+          {a.lastEmailSentAt && (
+            <span className="row" style={{ gap: 4 }} title="E-post sendt">
+              <Mail size={12} strokeWidth={1.75} /> Sendt
+            </span>
+          )}
+        </span>
+        <span className="pill card__type-pill">{typeLabel(a.type)}</span>
       </span>
+      <span className="card__time-badge">{timeRange(a.start, a.end)}</span>
     </button>
   );
 }
