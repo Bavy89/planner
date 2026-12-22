@@ -4,7 +4,7 @@ import { Navigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
 import { Dialog } from "../components/Dialog";
 import { Field, Select } from "../components/Field";
-import { ThemeButton } from "../components/ThemeButton";
+import { Avatar } from "../components/Avatar";
 import { createUser, deleteUser, errorMessage, updateUser, useUsers } from "../data/api";
 import type { Role, UserProfile } from "../data/types";
 
@@ -53,7 +53,6 @@ export function UsersPage() {
         <button type="button" className="btn btn--primary" onClick={() => setCreating(true)}>
           <Plus size={20} strokeWidth={1.75} /> Ny bruker
         </button>
-        <ThemeButton />
       </header>
 
       <section className="panel">
@@ -80,7 +79,12 @@ export function UsersPage() {
                 const self = u.id === profile.id;
                 return (
                   <tr key={u.id}>
-                    <td>{u.name}</td>
+                    <td>
+                      <span className="row">
+                        <Avatar name={u.name} photo={u.photo} />
+                        {u.name}
+                      </span>
+                    </td>
                     <td className="muted-cell">{u.email}</td>
                     <td>
                       {self ? (

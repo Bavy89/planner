@@ -10,7 +10,7 @@ import {
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
-import { initials } from "../lib/dates";
+import { Avatar } from "./Avatar";
 
 const ICON = { size: 20, weight: "light" } as const;
 const STORAGE_KEY = "sidenav-expanded";
@@ -83,7 +83,7 @@ export function Layout() {
           aria-label="Min profil"
           title={profile?.name ? `${profile.name} – min profil` : "Min profil"}
         >
-          <span className="avatar">{initials(profile?.nickname || profile?.name || "")}</span>
+          <Avatar name={profile?.nickname || profile?.name || ""} photo={profile?.photo ?? ""} />
           <span className="sidenav__label sidenav__profile-name">{profile?.nickname || profile?.name || "Min profil"}</span>
         </button>
       </nav>

@@ -18,7 +18,6 @@ import { useSearchParams } from "react-router-dom";
 import { AppointmentDialog } from "../components/AppointmentDialog";
 import { Field, Select } from "../components/Field";
 import { dayKey, MiniCalendar } from "../components/MiniCalendar";
-import { ThemeButton } from "../components/ThemeButton";
 import { useAppointments, useUsers } from "../data/api";
 import { typeLabel, type Appointment } from "../data/types";
 import { cap, dayInitials, fmt, monthGrid, timeRange, WEEK_OPTS, WEEKDAYS_SHORT, weekDays } from "../lib/dates";
@@ -74,7 +73,7 @@ export function CalendarPage() {
         <button type="button" className="btn btn--primary btn--block" onClick={() => setOpen({ start: withHour(date, 9) })}>
           <Plus size={20} strokeWidth={1.75} /> Ny avtale
         </button>
-        <MiniCalendar selected={date} onSelect={setDate} eventDays={eventDays} eventInitials={eventInitials} />
+        <MiniCalendar selected={date} onSelect={setDate} eventDays={eventDays} eventInitials={eventInitials} highlightWeek={view === "uke"} />
         <Field label="Ansvarlig" htmlFor="cal-assignee">
           <Select id="cal-assignee" value={assignee} onChange={(e) => setAssignee(e.target.value)}>
             <option value="">Alle</option>
@@ -111,16 +110,13 @@ export function CalendarPage() {
               {title}
             </h1>
           </div>
-          <div className="calendar-tools">
-            <div className="segmented" role="group" aria-label="Visning">
-              <button type="button" aria-pressed={view === "uke"} onClick={() => setView("uke")}>
-                Uke
-              </button>
-              <button type="button" aria-pressed={view === "maned"} onClick={() => setView("maned")}>
-                Måned
-              </button>
-            </div>
-            <ThemeButton />
+          <div className="segmented" role="group" aria-label="Visning">
+            <button type="button" aria-pressed={view === "uke"} onClick={() => setView("uke")}>
+              Uke
+            </button>
+            <button type="button" aria-pressed={view === "maned"} onClick={() => setView("maned")}>
+              Måned
+            </button>
           </div>
         </div>
         {appts.error && <p className="form-error">Kunne ikke hente avtaler.</p>}

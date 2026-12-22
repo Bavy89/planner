@@ -18,7 +18,7 @@ src/                 Nettapp (React)
   components/        Dialoger, minikalender, skjema
   data/api.ts        Firestore-spørringer og kall til /api
   styles/            Designtokens og CSS
-api/                 Vercel-funksjoner: send-appointment-email, save-signature-logo, save-theme, create-user, update-user, delete-user
+api/                 Vercel-funksjoner: send-appointment-email, save-signature-logo, save-theme, save-profile-photo, create-user, update-user, delete-user
 firestore.rules      Tilgangsregler
 ```
 

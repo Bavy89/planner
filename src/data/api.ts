@@ -69,6 +69,7 @@ function mapUser(d: QueryDocumentSnapshot<DocumentData>): UserProfile {
     signature: x.signature ?? "",
     signatureLogo: x.signatureLogo ?? "",
     theme: x.theme ?? "light",
+    photo: x.photo ?? "",
   };
 }
 
@@ -275,6 +276,11 @@ export async function updateMyProfile(input: MyProfileInput) {
 /** Lagrer logoen i signaturen (PNG data-URL), eller fjerner den med tom streng. */
 export function saveSignatureLogo(image: string) {
   return callApi<{ ok: boolean }>("save-signature-logo", { image });
+}
+
+/** Lagrer profilbildet (JPEG data-URL), eller fjerner det med tom streng. */
+export function saveProfilePhoto(image: string) {
+  return callApi<{ ok: boolean }>("save-profile-photo", { image });
 }
 
 /** Lagrer temavalget på innlogget bruker. */

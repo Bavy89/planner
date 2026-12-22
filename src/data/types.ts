@@ -16,6 +16,8 @@ export interface UserProfile {
   /** Logo i signaturen som PNG data-URL, eller tom. */
   signatureLogo: string;
   theme: ThemeChoice;
+  /** Profilbilde som JPEG data-URL, eller tom. */
+  photo: string;
 }
 
 export interface Customer {

@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import { useAuth } from "../auth/AuthProvider";
 import { AppointmentDialog } from "../components/AppointmentDialog";
 import { dayKey, MiniCalendar } from "../components/MiniCalendar";
-import { ThemeButton } from "../components/ThemeButton";
 import { useAppointments, useCustomers } from "../data/api";
 import { typeLabel, type Appointment, type AppointmentType } from "../data/types";
 import { cap, dayInitials, dayLabel, fmt, timeRange, WEEK_OPTS } from "../lib/dates";
@@ -61,7 +60,6 @@ export function Dashboard() {
         <button type="button" className="btn btn--primary" onClick={() => setOpen("new")}>
           <Plus size={20} strokeWidth={1.75} /> Ny avtale
         </button>
-        <ThemeButton />
       </header>
 
       <section className="grid-3" aria-label="Nøkkeltall">

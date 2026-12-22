@@ -1,10 +1,11 @@
-import { AlertCircle, Check, ImagePlus, Trash2 } from "lucide-react";
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { AlertCircle, Check } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useAuth } from "../auth/AuthProvider";
+import { Avatar } from "../components/Avatar";
 import { Field } from "../components/Field";
-import { ThemeButton } from "../components/ThemeButton";
-import { errorMessage, saveSignatureLogo, updateMyProfile } from "../data/api";
-import { fileToLogo } from "../lib/logo";
+import { ImageUpload } from "../components/ImageUpload";
+import { errorMessage, saveProfilePhoto, saveSignatureLogo, updateMyProfile } from "../data/api";
+import { fileToLogo, fileToPhoto } from "../lib/images";
 import type { ThemeChoice } from "../data/types";
 import { setTheme, useTheme } from "../lib/theme";
 
@@ -24,9 +25,6 @@ export function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
-  const [logoBusy, setLogoBusy] = useState(false);
-  const [logoError, setLogoError] = useState("");
-  const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!profile) return;
@@ -34,7 +32,7 @@ export function ProfilePage() {
     setNickname(profile.nickname);
     setPhone(profile.phone);
     setSignature(profile.signature);
-    // Kun tekstfeltene: ny logo skal ikke nullstille tekst som ikke er lagret.
+    // Kun tekstfeltene: nytt bilde skal ikke nullstille tekst som ikke er lagret.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile?.id, profile?.name, profile?.nickname, profile?.phone, profile?.signature]);
 
@@ -69,32 +67,6 @@ export function ProfilePage() {
     }
   }
 
-  async function storeLogo(image: string) {
-    setLogoBusy(true);
-    try {
-      await saveSignatureLogo(image);
-    } catch (e) {
-      setLogoError(errorMessage(e));
-    } finally {
-      setLogoBusy(false);
-    }
-  }
-
-  async function pickLogo(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = ""; // samme fil kan velges på nytt
-    if (!file) return;
-    setLogoError("");
-    let image: string;
-    try {
-      image = await fileToLogo(file);
-    } catch {
-      setLogoError("Kunne ikke lese bildet. Bruk PNG, JPG, WebP eller SVG.");
-      return;
-    }
-    await storeLogo(image);
-  }
-
   return (
     <>
       <header className="page-header">
@@ -105,10 +77,26 @@ export function ProfilePage() {
         <button type="button" className="btn btn--primary" onClick={save} disabled={saving || !dirty}>
           {saving ? "Lagrer" : "Lagre"}
         </button>
-        <ThemeButton />
       </header>
 
       <section className="panel stack" style={{ gap: "var(--space-6)", maxWidth: 640 }}>
+        <div className="field">
+          <span className="t-label">Profilbilde</span>
+          <div className="row wrap" style={{ gap: "var(--space-4)" }}>
+            <Avatar name={profile.nickname || profile.name} photo={profile.photo} large />
+            <div className="stack" style={{ flex: 1, minWidth: 200, gap: "var(--space-2)" }}>
+              <ImageUpload
+                noun="bilde"
+                hasImage={!!profile.photo}
+                accept="image/png,image/jpeg,image/webp"
+                formats="PNG, JPG eller WebP"
+                convert={fileToPhoto}
+                save={saveProfilePhoto}
+              />
+              <p className="t-body-sm muted">PNG, JPG eller WebP. Beskjæres til en sirkel fra midten og lagres med en gang.</p>
+            </div>
+          </div>
+        </div>
         <div className="grid-2">
           <Field label="Fullt navn" htmlFor="profile-name">
             <input
@@ -175,33 +163,14 @@ export function ProfilePage() {
               <img src={profile.signatureLogo} alt="Logoen din" className="signature-logo" />
             </div>
           )}
-          <input
-            ref={fileRef}
-            type="file"
+          <ImageUpload
+            noun="logo"
+            hasImage={!!profile.signatureLogo}
             accept="image/png,image/jpeg,image/webp,image/svg+xml"
-            onChange={pickLogo}
-            hidden
-            aria-label="Velg logo"
+            formats="PNG, JPG, WebP eller SVG"
+            convert={fileToLogo}
+            save={saveSignatureLogo}
           />
-          <div className="row wrap">
-            <button type="button" className="btn btn--secondary" onClick={() => fileRef.current?.click()} disabled={logoBusy}>
-              <ImagePlus size={20} strokeWidth={1.75} />
-              {logoBusy ? "Lagrer" : profile.signatureLogo ? "Bytt logo" : "Last opp logo"}
-            </button>
-            {profile.signatureLogo && (
-              <button
-                type="button"
-                className="btn btn--danger"
-                onClick={() => {
-                  setLogoError("");
-                  void storeLogo("");
-                }}
-                disabled={logoBusy}
-              >
-                <Trash2 size={20} strokeWidth={1.75} /> Fjern
-              </button>
-            )}
-          </div>
           <div className="t-body-sm muted">
             <p style={{ margin: 0 }}>Vises under signaturteksten og lagres med en gang.</p>
             <ul style={{ margin: "var(--space-2) 0 0", paddingLeft: 20 }}>
@@ -210,11 +179,6 @@ export function ProfilePage() {
               <li>Anbefalt: PNG med gjennomsiktig bakgrunn, minst 480 piksler bred, uten tom plass rundt logoen.</li>
             </ul>
           </div>
-          {logoError && (
-            <p className="form-error" role="alert">
-              <AlertCircle size={16} strokeWidth={1.75} /> {logoError}
-            </p>
-          )}
         </div>
         <p className="t-body-sm muted">Signaturen fylles automatisk inn nederst når du sender e-post til en kunde.</p>
 

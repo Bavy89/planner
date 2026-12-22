@@ -52,6 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 signature: x.signature ?? "",
                 signatureLogo: x.signatureLogo ?? "",
                 theme: x.theme ?? "light",
+                photo: x.photo ?? "",
               }
             : null,
         );

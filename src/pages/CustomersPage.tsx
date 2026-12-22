@@ -4,7 +4,6 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
 import { CustomerDialog } from "../components/CustomerDialog";
 import { Dialog } from "../components/Dialog";
-import { ThemeButton } from "../components/ThemeButton";
 import { deleteCustomer, errorMessage, useAppointments, useCustomers } from "../data/api";
 import type { Customer } from "../data/types";
 import { fmt } from "../lib/dates";
@@ -57,7 +56,6 @@ export function CustomersPage() {
         <button type="button" className="btn btn--primary" onClick={() => setCreating(true)}>
           <Plus size={20} strokeWidth={1.75} /> Ny kunde
         </button>
-        <ThemeButton />
       </header>
 
       <section className="panel">
