@@ -1,16 +1,17 @@
-import { AlertCircle, Plus } from "lucide-react";
+import { AlertCircle, Plus, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
 import { Dialog } from "../components/Dialog";
 import { Field, Select } from "../components/Field";
-import { createUser, errorMessage, updateUser, useUsers } from "../data/api";
+import { createUser, deleteUser, errorMessage, updateUser, useUsers } from "../data/api";
 import type { Role, UserProfile } from "../data/types";
 
 export function UsersPage() {
   const { profile } = useAuth();
   const users = useUsers();
   const [creating, setCreating] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState<UserProfile | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
 
@@ -21,6 +22,19 @@ export function UsersPage() {
     setBusy(u.id);
     try {
       await updateUser({ uid: u.id, ...p });
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function remove(u: UserProfile) {
+    setError("");
+    setBusy(u.id);
+    try {
+      await deleteUser(u.id);
+      setConfirmDelete(null);
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -84,11 +98,23 @@ export function UsersPage() {
                       )}
                     </td>
                     <td className={u.active ? "text-success" : "muted-cell"}>{u.active ? "Aktiv" : "Deaktivert"}</td>
-                    <td style={{ textAlign: "right" }}>
+                    <td>
                       {!self && (
-                        <button type="button" className="btn btn--secondary" disabled={busy === u.id} onClick={() => patch(u, { active: !u.active })}>
-                          {u.active ? "Deaktiver" : "Aktiver"}
-                        </button>
+                        <div className="row wrap" style={{ justifyContent: "flex-end", gap: "var(--space-2)" }}>
+                          <button type="button" className="btn btn--secondary" disabled={busy === u.id} onClick={() => patch(u, { active: !u.active })}>
+                            {u.active ? "Deaktiver" : "Aktiver"}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn--danger btn--icon"
+                            disabled={busy === u.id}
+                            aria-label={`Slett ${u.name}`}
+                            title="Slett bruker"
+                            onClick={() => setConfirmDelete(u)}
+                          >
+                            <Trash2 size={20} strokeWidth={1.75} />
+                          </button>
+                        </div>
                       )}
                     </td>
                   </tr>
@@ -100,6 +126,34 @@ export function UsersPage() {
       </section>
 
       {creating && <NewUserDialog onClose={() => setCreating(false)} />}
+
+      {confirmDelete && (
+        <Dialog
+          label="Slett bruker"
+          title={confirmDelete.name}
+          onClose={() => (busy ? undefined : setConfirmDelete(null))}
+          footer={
+            <>
+              <button type="button" className="btn btn--secondary" disabled={!!busy} onClick={() => setConfirmDelete(null)}>
+                Avbryt
+              </button>
+              <button type="button" className="btn btn--danger" disabled={!!busy} onClick={() => remove(confirmDelete)}>
+                {busy ? "Sletter" : "Slett bruker"}
+              </button>
+            </>
+          }
+        >
+          <p className="t-body">
+            Dette sletter innloggingen og brukerprofilen til <strong>{confirmDelete.name}</strong> ({confirmDelete.email}) permanent.
+            Avtaler og kunder brukeren har opprettet blir værende. Handlingen kan ikke angres.
+          </p>
+          {error && (
+            <p className="form-error" role="alert">
+              <AlertCircle size={16} strokeWidth={1.75} /> {error}
+            </p>
+          )}
+        </Dialog>
+      )}
     </>
   );
 }
