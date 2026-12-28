@@ -53,6 +53,9 @@ export interface Appointment {
   end: Date;
   customerId: string | null;
   customerName: string;
+  /** Hentes alltid fra kunden, lagres ikke på avtalen. */
+  customerEmail: string;
+  vehicle: string;
   assignedTo: string | null;
   assignedName: string;
   notes: string;
@@ -72,4 +75,17 @@ export interface EmailLog {
   subject: string;
   sentByName: string;
   sentAt: Date | null;
+}
+
+/** En kunde eller avtale i mappen «Slettet». */
+export interface TrashItem {
+  kind: "customer" | "appointment";
+  id: string;
+  title: string;
+  vehicle: string;
+  customerName: string;
+  /** Tidspunkter i millisekunder. */
+  start: number | null;
+  expiresAt: number;
+  deletedByName: string;
 }

@@ -243,6 +243,7 @@ a:hover {
 
 /* Bunnmeny: skjult på PC, flytende pille på mobil. */
 .bottomnav { display: none; }
+@media (min-width: 701px) { .mobile-only { display: none; } }
 
 .page-header {
   display: flex;
@@ -454,7 +455,7 @@ a:hover {
   .dialog__foot .spacer { display: none; }
 
   /* Avtalekort på mobil: ikon-sirkel · tittel/meta · tidspunkt-badge. */
-  .card--appt {
+  .card.card--appt {
     flex-direction: row;
     align-items: center;
     gap: var(--space-3);
@@ -464,21 +465,20 @@ a:hover {
     display: flex; flex-direction: column; gap: 2px;
     flex: 1; min-width: 0;
   }
-  .card--appt .card__meta { flex-wrap: wrap; }
+  .card--appt .card__meta { flex-direction: column; align-items: flex-start; gap: 0; }
+  .card--appt .card__meta > * + *::before { content: none; }
   .card--appt .card__meta .card__time-inline { display: none; }
-  /* Tidspunktet er skjult (vist som badge), så første synlige meta dropper separatoren. */
-  .card--appt .card__meta .card__time-inline + *::before { content: none; margin-right: 0; }
   .card--appt .card__type-pill { display: none; }
-  .card__icon {
+  .card--appt .card__icon {
     display: grid; place-items: center;
     width: 44px; height: 44px; flex: none;
     border-radius: var(--radius-pill);
     background: var(--primary-soft); color: var(--primary-text);
   }
   .card--appt.is-resolved .card__icon { background: var(--surface-hover); color: var(--ink-muted); }
-  .card__time-badge {
-    display: inline-flex; align-items: center; flex: none;
-    padding: 8px 14px; border-radius: var(--radius-pill);
+  .card--appt .card__time-badge {
+    display: inline-flex; flex-direction: column; align-items: center; flex: none;
+    padding: 8px 12px; border-radius: var(--radius-pill);
     background: var(--ink); color: var(--surface);
     font-size: 13px; line-height: 16px; font-weight: 600; white-space: nowrap;
   }
@@ -509,7 +509,6 @@ a:hover {
     font-size: 9px; line-height: 1; font-weight: 700;
     box-shadow: 0 0 0 2px var(--surface);
   }
-  .minical__day.is-selected { background: var(--ink); color: var(--surface); box-shadow: none; }
   .minical__day.is-selected .minical__badge { box-shadow: 0 0 0 2px var(--ink); }
 }
 
@@ -784,13 +783,19 @@ button.card:hover, a.card:hover { background: var(--surface-hover); border-color
 .minical__day.is-outside { color: var(--ink-subtle); }
 .minical__day.is-outside.in-week { color: var(--ink-muted); }
 .minical__day.is-today { color: var(--primary-text); font-weight: 700; }
-.minical__day.is-selected { background: var(--primary); color: var(--on-primary); font-weight: 600; }
+.minical__day.is-selected { background: transparent; box-shadow: none; color: var(--on-primary); font-weight: 600; }
+/* Sirkelen er mindre enn knappen, så trykkflaten beholdes. */
+.minical__day.is-selected::before {
+  content: ""; position: absolute; inset: 3px;
+  border-radius: var(--radius-pill); background: var(--primary);
+}
+.minical__num { position: relative; }
 .minical__day.has-events::after {
   content: ""; position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%);
   width: 4px; height: 4px; border-radius: var(--radius-pill); background: var(--ink-muted);
 }
-.minical__day.is-selected.in-week { box-shadow: 0 0 0 1.5px var(--focus-ring); }
-.minical__day.is-selected.has-events::after { background: var(--on-primary); }
+.minical__day.is-selected.in-week::before { box-shadow: 0 0 0 1.5px var(--focus-ring); }
+.minical__day.is-selected.has-events::after { bottom: 4px; width: 3px; height: 3px; background: var(--on-primary); }
 /* Smal sidekolonne på PC: plass til ukenummer. */
 @media (min-width: 1101px) {
   .aside .minical__day { width: 28px; height: 28px; }

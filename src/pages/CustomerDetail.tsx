@@ -22,6 +22,7 @@ export function CustomerDetail() {
   const [notesSaved, setNotesSaved] = useState(false);
   const [error, setError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -65,11 +66,14 @@ export function CustomerDetail() {
   }
 
   async function remove() {
+    setError("");
+    setDeleting(true);
     try {
       await deleteCustomer(customer!.id);
       navigate("/kunder");
     } catch (e) {
       setError(errorMessage(e));
+      setDeleting(false);
     }
   }
 
@@ -151,13 +155,13 @@ export function CustomerDetail() {
             <section className="panel">
               {confirmDelete ? (
                 <div className="row-between wrap">
-                  <span className="t-body">Slette kunden? Avtaler beholdes.</span>
+                  <span className="t-body">Slette kunden? Avtalene beholdes, og kunden ligger i Slettet i 7 dager.</span>
                   <div className="row">
                     <button type="button" className="btn btn--secondary" onClick={() => setConfirmDelete(false)}>
                       Avbryt
                     </button>
-                    <button type="button" className="btn btn--danger" onClick={remove}>
-                      <Trash2 size={20} strokeWidth={1.75} /> Slett
+                    <button type="button" className="btn btn--danger" disabled={deleting} onClick={remove}>
+                      <Trash2 size={20} strokeWidth={1.75} /> {deleting ? "Sletter" : "Slett"}
                     </button>
                   </div>
                 </div>

@@ -68,14 +68,18 @@ function AppointmentView({
   onClose: () => void;
 }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
 
   async function remove() {
+    setError("");
+    setDeleting(true);
     try {
       await deleteAppointment(a.id);
       onClose();
     } catch (e) {
       setError(errorMessage(e));
+      setDeleting(false);
     }
   }
 
@@ -94,8 +98,8 @@ function AppointmentView({
             <button type="button" className="btn btn--secondary" onClick={() => setConfirmDelete(false)}>
               Avbryt
             </button>
-            <button type="button" className="btn btn--danger" onClick={remove}>
-              <Trash2 size={20} strokeWidth={1.75} /> Slett
+            <button type="button" className="btn btn--danger" disabled={deleting} onClick={remove}>
+              <Trash2 size={20} strokeWidth={1.75} /> {deleting ? "Sletter" : "Slett"}
             </button>
           </>
         ) : (
@@ -123,15 +127,15 @@ function AppointmentView({
         <dd>{timeRange(a.start, a.end)}</dd>
         <dt>Kunde</dt>
         <dd>{a.customerId ? <Link to={`/kunder/${a.customerId}`}>{a.customerName}</Link> : <span className="muted">Ingen</span>}</dd>
+        <dt>E-post</dt>
+        <dd>{a.customerEmail || <span className="muted">Ingen</span>}</dd>
+        <dt>Bil / regnr.</dt>
+        <dd>{a.vehicle || <span className="muted">Ingen</span>}</dd>
         <dt>Ansvarlig</dt>
         <dd>{a.assignedName || <span className="muted">Ingen</span>}</dd>
-        {a.notes && (
-          <>
-            <dt>Notater</dt>
-            <dd style={{ fontWeight: 400 }}>{a.notes}</dd>
-          </>
-        )}
-        <dt>E-post</dt>
+        <dt>Notater</dt>
+        <dd style={{ fontWeight: 400 }}>{a.notes || <span className="muted">Ingen</span>}</dd>
+        <dt>Bekreftelse</dt>
         <dd className={a.lastEmailSentAt ? "" : "muted"}>
           {a.lastEmailSentAt ? `Sendt ${fmt(a.lastEmailSentAt, "d. MMM 'kl.' HH:mm")}` : "Ikke sendt"}
         </dd>
@@ -167,9 +171,6 @@ function AppointmentForm({
   const oneHourLater = addHours(start0, 1);
   const end0 = a?.end ?? (isSameDay(start0, oneHourLater) ? oneHourLater : startOfDay(oneHourLater));
 
-  const initialCustomer =
-    (a?.customerId ?? initialCustomerId) ? customers.data.find((c) => c.id === (a?.customerId ?? initialCustomerId)) : undefined;
-
   const [title, setTitle] = useState(a?.title ?? "");
   const [type, setType] = useState<AppointmentType>(a?.type ?? "mote");
   const [date, setDate] = useState(toDateInput(start0));
@@ -177,9 +178,11 @@ function AppointmentForm({
   const [endTime, setEndTime] = useState(toTimeInput(end0));
   // Kunde: enten en valgt eksisterende (customerId satt) eller en ny som skrives inn.
   const [customerId, setCustomerId] = useState(a?.customerId ?? initialCustomerId ?? "");
-  const [custName, setCustName] = useState(a?.customerName ?? initialCustomer?.name ?? "");
-  const [custEmail, setCustEmail] = useState(initialCustomer?.email ?? "");
-  const [custVehicle, setCustVehicle] = useState(initialCustomer?.vehicle ?? "");
+  const [custName, setCustName] = useState(a?.customerName ?? "");
+  const [custEmail, setCustEmail] = useState(a?.customerEmail ?? "");
+  const [custVehicle, setCustVehicle] = useState(a?.vehicle ?? "");
+  // Kundelisten kan komme etter at skjemaet er åpnet, så en valgt kunde leses alltid derfra.
+  const linked = customers.data.find((c) => c.id === customerId);
   const [showSuggest, setShowSuggest] = useState(false);
   const [assignedTo, setAssignedTo] = useState(a ? (a.assignedTo ?? "") : (profile?.id ?? ""));
   const [notes, setNotes] = useState(a?.notes ?? "");
@@ -219,7 +222,9 @@ function AppointmentForm({
 
     const name = custName.trim();
     const email = custEmail.trim();
-    if (email && !EMAIL_RE.test(email)) return setError("Ugyldig e-postadresse på kunden.");
+    if (!customerId && email && !EMAIL_RE.test(email)) return setError("Ugyldig e-postadresse på kunden.");
+
+    if (!customerId && !name && (email || custVehicle.trim())) return setError("Skriv inn navnet på kunden, ellers blir ikke e-post og bil lagret.");
 
     const user = users.data.find((u) => u.id === assignedTo);
 
@@ -229,9 +234,8 @@ function AppointmentForm({
       let linkedId: string | null = null;
       let linkedName = "";
       if (customerId) {
-        const existing = customers.data.find((c) => c.id === customerId);
         linkedId = customerId;
-        linkedName = existing?.name ?? name;
+        linkedName = linked?.name ?? name;
       } else if (name) {
         linkedId = await createCustomer({ name, email, phone: "", vehicle: custVehicle.trim(), notes: "" });
         linkedName = name;
@@ -290,7 +294,7 @@ function AppointmentForm({
             <input
               id="appt-customer"
               className="input"
-              value={custName}
+              value={linked?.name ?? custName}
               onChange={(e) => {
                 setCustName(e.target.value);
                 clearCustomerLink();
@@ -327,7 +331,7 @@ function AppointmentForm({
               id="appt-cust-email"
               type="email"
               className="input"
-              value={custEmail}
+              value={linked?.email ?? custEmail}
               onChange={(e) => setCustEmail(e.target.value)}
               placeholder="For avtalebekreftelse"
               autoComplete="off"
@@ -338,7 +342,7 @@ function AppointmentForm({
             <input
               id="appt-cust-vehicle"
               className="input"
-              value={custVehicle}
+              value={linked?.vehicle ?? custVehicle}
               onChange={(e) => setCustVehicle(e.target.value)}
               placeholder="F.eks. EK 12345"
               autoComplete="off"

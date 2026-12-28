@@ -148,7 +148,8 @@ export function AppointmentCard({ a, onClick, showDate }: { a: Appointment; onCl
         <span className="card__meta">
           <span className="card__time-inline">{showDate ? `${fmt(a.start, "d. MMM")} · ` : ""}{timeRange(a.start, a.end)}</span>
           {a.customerName && <span>{a.customerName}</span>}
-          {a.assignedName && <span>{a.assignedName}</span>}
+          {a.vehicle && <span>{a.vehicle}</span>}
+          <span>Ansvarlig: {a.assignedName || "Ingen"}</span>
           {a.lastEmailSentAt && (
             <span className="row" style={{ gap: 4 }} title="E-post sendt">
               <Mail size={12} strokeWidth={1.75} /> Sendt
@@ -157,7 +158,10 @@ export function AppointmentCard({ a, onClick, showDate }: { a: Appointment; onCl
         </span>
         <span className="pill card__type-pill">{typeLabel(a.type)}</span>
       </span>
-      <span className="card__time-badge">{timeRange(a.start, a.end)}</span>
+      <span className="card__time-badge">
+        {showDate && <span>{fmt(a.start, "d. MMM")}</span>}
+        <span>{timeRange(a.start, a.end)}</span>
+      </span>
     </button>
   );
 }

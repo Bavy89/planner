@@ -155,8 +155,8 @@ export function CustomersPage() {
             <strong>Er du sikker på at du vil slette kunden?</strong>
           </p>
           <p className="t-body">
-            Kontaktinfo og notater på {confirmDelete.name} slettes permanent. Avtaler blir værende i kalenderen.
-            Handlingen kan ikke angres.
+            {confirmDelete.name} ligger i Slettet i 7 dager og kan gjenopprettes derfra. Deretter slettes kontaktinfo og notater for godt.
+            Avtalene blir værende i kalenderen.
           </p>
           {nextByCustomer.has(confirmDelete.id) && (
             <p className="t-body">

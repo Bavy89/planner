@@ -18,7 +18,7 @@ src/                 Nettapp (React)
   components/        Dialoger, minikalender, skjema
   data/api.ts        Firestore-spørringer og kall til /api
   styles/            Designtokens og CSS
-api/                 Vercel-funksjoner: send-appointment-email, request-password-reset, save-signature-logo, save-theme, save-profile-photo, get-profile-photo, create-user, update-user, delete-user
+api/                 Vercel-funksjoner: send-appointment-email, request-password-reset, trash, save-signature-logo, save-theme, save-profile-photo, get-profile-photo, create-user, update-user, delete-user
 firestore.rules      Tilgangsregler
 ```
 
@@ -32,6 +32,7 @@ Serverfunksjonene sjekker brukerens Firebase-innlogging (ID-token) og at brukere
 | `customers`    | `name`, `email`, `phone`, `vehicle`, `notes`                            | Innloggede brukere      |
 | `appointments` | `title`, `type`, `start`, `end`, `customerId`, `assignedTo`, `notes` …  | Innloggede brukere      |
 | `emails`       | Logg over sendte e-poster                                               | Kun serverfunksjonene   |
+| `trash`        | Slettede kunder og avtaler, fjernes for godt etter 7 dager               | Kun serverfunksjonene   |
 | `passwordResets` | Når hver bruker sist fikk lenke for nytt passord (maks én i minuttet)    | Kun serverfunksjonene   |
 | `profilePhotos` | Originalen bak hver brukers profilbilde, og valgt utsnitt               | Kun serverfunksjonene   |
 
@@ -81,3 +82,7 @@ npm run dev         # app og /api på http://127.0.0.1:5173
 `/api/send-appointment-email` henter avtale og kunde på serveren, sender til mottakerne fra dialogen (Til, Kopi og Blindkopi, maks 20 totalt), bygger e-posten (dato og tid i Europe/Oslo) og sender via Resend. Sendt e-post logges i `emails` og vises på kunden og avtalen. Logoen i brukerens signatur lagres som en liten PNG i `users.signatureLogo` (Firebase Storage krever betalt plan) og sendes som innebygd vedlegg. Systemet mottar ikke e-post; sett `REPLY_TO` hvis svar fra kunder skal gå til en vanlig innboks.
 
 `/api/request-password-reset` sender lenken for nytt passord fra samme avsender. Lenken går til `/nytt-passord` i appen.
+
+## Slettet
+
+`/api/trash` flytter slettede kunder og avtaler til `trash` og kan gjenopprette dem. Det som er eldre enn 7 dager, fjernes når mappen åpnes og av en daglig jobb i Vercel (`crons` i `vercel.json`).

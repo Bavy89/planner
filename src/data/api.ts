@@ -1,8 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   addDoc,
   collection,
-  deleteDoc,
   doc,
   limit,
   onSnapshot,
@@ -18,7 +17,7 @@ import {
 } from "firebase/firestore";
 import { auth, db } from "../firebase";
 import type { Crop } from "../lib/images";
-import type { Appointment, AppointmentType, Customer, EmailLog, Role, ThemeChoice, UserProfile } from "./types";
+import type { Appointment, AppointmentType, Customer, EmailLog, Role, ThemeChoice, TrashItem, UserProfile } from "./types";
 
 // ---------- Mapping ----------
 
@@ -49,6 +48,8 @@ function mapAppointment(d: QueryDocumentSnapshot<DocumentData>): Appointment {
     end: toDate(x.end) ?? new Date(),
     customerId: x.customerId ?? null,
     customerName: x.customerName ?? "",
+    customerEmail: "",
+    vehicle: "",
     assignedTo: x.assignedTo ?? null,
     assignedName: x.assignedName ?? "",
     notes: x.notes ?? "",
@@ -131,6 +132,30 @@ export function useUsers() {
   return useLiveQuery(query(collection(db, "users"), orderBy("name")), mapUser, "users");
 }
 
+/**
+ * Fyller inn ferske opplysninger fra kunden og den ansvarlige, så alle visninger viser det samme.
+ * Navnene som er lagret på avtalen brukes bare hvis kunden eller brukeren er slettet.
+ */
+function useWithDetails(appts: LiveState<Appointment>): LiveState<Appointment> {
+  const customers = useCustomers().data;
+  const users = useUsers().data;
+  const data = useMemo(() => {
+    const customerById = new Map(customers.map((c) => [c.id, c]));
+    const userById = new Map(users.map((u) => [u.id, u]));
+    return appts.data.map((a) => {
+      const c = customerById.get(a.customerId ?? "");
+      return {
+        ...a,
+        customerName: c?.name ?? a.customerName,
+        customerEmail: c?.email ?? "",
+        vehicle: c?.vehicle ?? "",
+        assignedName: userById.get(a.assignedTo ?? "")?.name ?? a.assignedName,
+      };
+    });
+  }, [appts.data, customers, users]);
+  return { ...appts, data };
+}
+
 export function useAppointments(from: Date, to: Date) {
   const q = query(
     collection(db, "appointments"),
@@ -138,14 +163,14 @@ export function useAppointments(from: Date, to: Date) {
     where("start", "<", Timestamp.fromDate(to)),
     orderBy("start"),
   );
-  return useLiveQuery(q, mapAppointment, `appts:${from.getTime()}:${to.getTime()}`);
+  return useWithDetails(useLiveQuery(q, mapAppointment, `appts:${from.getTime()}:${to.getTime()}`));
 }
 
 export function useCustomerAppointments(customerId: string | undefined) {
   const q = customerId
     ? query(collection(db, "appointments"), where("customerId", "==", customerId), orderBy("start", "desc"), limit(100))
     : null;
-  return useLiveQuery(q, mapAppointment, `cust-appts:${customerId}`);
+  return useWithDetails(useLiveQuery(q, mapAppointment, `cust-appts:${customerId}`));
 }
 
 export function useCustomerEmails(customerId: string | undefined) {
@@ -179,8 +204,9 @@ export async function updateCustomer(id: string, input: Partial<CustomerInput>) 
   await updateDoc(doc(db, "customers", id), { ...input, updatedAt: serverTimestamp() });
 }
 
+/** Flyttes til «Slettet» i 7 dager. */
 export async function deleteCustomer(id: string) {
-  await deleteDoc(doc(db, "customers", id));
+  await callApi("trash", { action: "delete", kind: "customer", id });
 }
 
 // ---------- Avtaler ----------
@@ -220,8 +246,9 @@ export async function updateAppointment(id: string, input: AppointmentInput) {
   await updateDoc(doc(db, "appointments", id), apptPayload(input));
 }
 
+/** Flyttes til «Slettet» i 7 dager. */
 export async function deleteAppointment(id: string) {
-  await deleteDoc(doc(db, "appointments", id));
+  await callApi("trash", { action: "delete", kind: "appointment", id });
 }
 
 // ---------- Serverfunksjoner (Vercel /api) ----------
@@ -250,6 +277,15 @@ async function post<T>(path: string, body: unknown, token?: string): Promise<T> 
   const data = (await res.json().catch(() => ({}))) as { error?: string };
   if (!res.ok) throw new ApiError(data.error || `Serverfeil (${res.status}). Se loggen i Vercel.`);
   return data as T;
+}
+
+/** Mappen «Slettet». */
+export function listTrash() {
+  return callApi<{ items: TrashItem[] }>("trash", { action: "list" });
+}
+
+export function restoreFromTrash(kind: TrashItem["kind"], id: string) {
+  return callApi<{ ok: boolean }>("trash", { action: "restore", kind, id });
 }
 
 /** Sender lenke for nytt passord. Brukes før innlogging. */

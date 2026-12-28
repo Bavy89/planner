@@ -9,6 +9,7 @@ import { Login } from "./pages/Login";
 import { NewPassword } from "./pages/NewPassword";
 import { NoAccess } from "./pages/NoAccess";
 import { ProfilePage } from "./pages/ProfilePage";
+import { TrashPage } from "./pages/TrashPage";
 import { UsersPage } from "./pages/UsersPage";
 
 function Gate() {
@@ -25,6 +26,7 @@ function Gate() {
         <Route path="kunder/:id" element={<CustomerDetail />} />
         <Route path="profil" element={<ProfilePage />} />
         <Route path="brukere" element={<UsersPage />} />
+        <Route path="slettet" element={<TrashPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

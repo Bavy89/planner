@@ -3,6 +3,7 @@ import {
   SidebarSimpleIcon,
   SignOutIcon,
   SquaresFourIcon,
+  TrashIcon,
   UserGearIcon,
   UserIcon,
   UsersIcon,
@@ -32,7 +33,9 @@ export function Layout() {
     ...(profile?.role === "admin" ? [{ to: "/brukere", label: "Brukere", icon: <UserGearIcon {...ICON} /> }] : []),
   ];
 
-  // Bunnmeny på mobil: hovedvalgene + profil. (Logg ut ligger på profilsiden.)
+  const sideItems = [...items, { to: "/slettet", label: "Slettet", icon: <TrashIcon {...ICON} />, end: false }];
+
+  // Bunnmeny på mobil: hovedvalgene + profil. «Slettet» åpnes fra profilsiden, det er ikke plass her.
   const bottomItems = [
     ...items,
     { to: "/profil", label: "Profil", icon: <UserIcon {...ICON} />, end: false },
@@ -57,7 +60,7 @@ export function Layout() {
           </button>
         </div>
 
-        {items.map((it) => (
+        {sideItems.map((it) => (
           <NavLink
             key={it.to}
             to={it.to}

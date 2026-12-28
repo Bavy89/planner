@@ -237,7 +237,9 @@ function WeekView({
                       <span className="t-body-sm muted">{timeRange(a.start, a.end)}</span>
                     </>
                   )}
-                  {height > 70 && a.customerName && <span className="t-body-sm muted">{a.customerName}</span>}
+                  {height > 70 && a.customerName && (
+                        <span className="t-body-sm muted">{[a.customerName, a.vehicle].filter(Boolean).join(" · ")}</span>
+                      )}
                   {height > 90 && <span className="t-label">{typeLabel(a.type)}</span>}
                 </button>
               );
