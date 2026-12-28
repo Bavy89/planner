@@ -31,7 +31,7 @@ service cloud.firestore {
     function validAppointment(d) {
       return d.title is string && d.title.size() > 0 && d.title.size() <= 200
         && d.start is timestamp && d.end is timestamp && d.end >= d.start
-        && d.type in ['mote', 'service', 'notat', 'annet']
+        && d.type in ['mote', 'service', 'utlan', 'provekjoring', 'notat', 'annet']
         && (!('notes' in d) || (d.notes is string && d.notes.size() <= 20000));
     }
 

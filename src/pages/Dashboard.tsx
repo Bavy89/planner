@@ -1,5 +1,5 @@
 import { addDays, endOfMonth, endOfWeek, isSameDay, startOfDay, startOfMonth, startOfWeek } from "date-fns";
-import { CalendarClock, Mail, Plus, StickyNote, Users, Wrench } from "lucide-react";
+import { CalendarClock, Car, KeyRound, Mail, Plus, StickyNote, Users, Wrench } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useAuth } from "../auth/AuthProvider";
 import { Avatar } from "../components/Avatar";
@@ -12,6 +12,8 @@ import { cap, dayInitials, dayLabel, fmt, timeRange, WEEK_OPTS } from "../lib/da
 const TYPE_ICON: Record<AppointmentType, typeof Users> = {
   mote: Users,
   service: Wrench,
+  utlan: KeyRound,
+  provekjoring: Car,
   notat: StickyNote,
   annet: CalendarClock,
 };

@@ -32,11 +32,13 @@ export interface Customer {
   updatedAt?: Timestamp;
 }
 
-export type AppointmentType = "mote" | "service" | "notat" | "annet";
+export type AppointmentType = "mote" | "service" | "utlan" | "provekjoring" | "notat" | "annet";
 
 export const APPOINTMENT_TYPES: { value: AppointmentType; label: string }[] = [
   { value: "mote", label: "Møte" },
   { value: "service", label: "Service" },
+  { value: "utlan", label: "Utlån" },
+  { value: "provekjoring", label: "Prøvekjøring" },
   { value: "notat", label: "Notat" },
   { value: "annet", label: "Annet" },
 ];
