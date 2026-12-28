@@ -41,7 +41,7 @@ export function Layout() {
       end={it.end}
       className={({ isActive }) => `sidenav__item${isActive ? " is-active" : ""}`}
       aria-label={it.label}
-      title={it.label}
+      data-tip={it.label}
     >
       {it.icon}
       <span className="sidenav__label">{it.label}</span>
@@ -67,7 +67,8 @@ export function Layout() {
             onClick={() => setExpanded((v) => !v)}
             aria-label={expanded ? "Lukk sidemeny" : "Åpne sidemeny"}
             aria-expanded={expanded}
-            title={expanded ? "Lukk sidemeny" : "Åpne sidemeny"}
+            title={expanded ? "Lukk sidemeny" : undefined}
+            data-tip="Åpne sidemeny"
           >
             <SidebarSimpleIcon {...ICON} />
           </button>
@@ -80,7 +81,7 @@ export function Layout() {
           rel="noopener noreferrer"
           className="sidenav__item"
           aria-label="bgarasjen.no (åpnes i ny fane)"
-          title="bgarasjen.no"
+          data-tip="bgarasjen.no"
         >
           <GlobeIcon {...ICON} />
           <span className="sidenav__label">bgarasjen.no</span>
@@ -89,7 +90,7 @@ export function Layout() {
 
         <div className="sidenav__spacer" />
 
-        <button type="button" className="sidenav__item" onClick={logout} aria-label="Logg ut" title="Logg ut">
+        <button type="button" className="sidenav__item" onClick={logout} aria-label="Logg ut" data-tip="Logg ut">
           <SignOutIcon {...ICON} />
           <span className="sidenav__label">Logg ut</span>
         </button>
@@ -99,7 +100,7 @@ export function Layout() {
           className="sidenav__profile"
           onClick={() => navigate("/profil")}
           aria-label="Min profil"
-          title={profile?.name ? `${profile.name} – min profil` : "Min profil"}
+          data-tip="Min profil"
         >
           <Avatar name={profile?.nickname || profile?.name || ""} photo={profile?.photo ?? ""} />
           <span className="sidenav__label sidenav__profile-name">{profile?.nickname || profile?.name || "Min profil"}</span>
