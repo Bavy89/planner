@@ -3,9 +3,10 @@
 Felles kalender, kundeoversikt og utgående e-post for Bilgarasjen. Erstatter Outlook-kalender og Notepad-notater.
 
 - **Innlogging** med flere brukere (Firebase Authentication, e-post og passord). Kun brukere en administrator har opprettet får tilgang.
-- **Felles kalender** med uke- og månedsvisning. Avtaler har type (Møte, Service, Notat, Annet), tid, kunde, ansvarlig og notater.
+- **Felles kalender** med uke- og månedsvisning. Avtaler har type (Møte, Service, Utlån, Prøvekjøring, Notat, Annet), tid, kunde, ansvarlig og notater.
 - **Kunder** med kontaktinfo, bil/regnr., notater, avtalehistorikk og logg over sendte e-poster.
 - **E-post til kunde** om kommende avtale via Resend. Kun utgående. API-nøkkelen ligger i en Vercel-funksjon, aldri i nettleseren.
+- **Påminnelse på e-post** til den ansvarlige 1 time før avtalen.
 - **Brukere** (kun admin): opprette brukere, endre rolle, deaktivere.
 
 Teknologi: React + Vite + TypeScript på **Vercel** (nettside og serverfunksjoner i `/api`), **Firebase på gratisplanen (Spark)** for innlogging og database, og Resend for e-post. Design følger et lyst dashboard-tema (se [DESIGN.md](DESIGN.md)).
@@ -18,7 +19,7 @@ src/                 Nettapp (React)
   components/        Dialoger, minikalender, skjema
   data/api.ts        Firestore-spørringer og kall til /api
   styles/            Designtokens og CSS
-api/                 Vercel-funksjoner: send-appointment-email, request-password-reset, trash, save-signature-logo, save-theme, save-profile-photo, get-profile-photo, create-user, update-user, delete-user
+api/                 Vercel-funksjoner: send-appointment-email, send-reminders, request-password-reset, trash, save-signature-logo, save-theme, save-profile-photo, get-profile-photo, create-user, update-user, delete-user
 firestore.rules      Tilgangsregler
 ```
 
@@ -56,7 +57,8 @@ Settings → Environment Variables (se `.env.example`):
 | `RESEND_FROM` | F.eks. `Bilgarasjen <post@bilgarasjen.no>`, domenet må være verifisert i Resend |
 | `COMPANY_NAME` | `Bilgarasjen` |
 | `REPLY_TO` | Valgfritt, f.eks. vanlig innboks for svar |
-| `APP_URL` | Valgfritt, adressen til appen i lenken for nytt passord. Standard er produksjonsdomenet i Vercel |
+| `CRON_SECRET` | Valgfritt, tilfeldig tekst. Da kan bare Vercel starte utsending av påminnelser |
+| `APP_URL` | Valgfritt, adressen til appen i lenkene i e-post. Standard er produksjonsdomenet i Vercel |
 
 Deploy på nytt etter at variablene er lagt inn.
 
@@ -82,6 +84,8 @@ npm run dev         # app og /api på http://127.0.0.1:5173
 `/api/send-appointment-email` henter avtale og kunde på serveren, sender til mottakerne fra dialogen (Til, Kopi og Blindkopi, maks 20 totalt), bygger e-posten (dato og tid i Europe/Oslo) og sender via Resend. Sendt e-post logges i `emails` og vises på kunden og avtalen. Logoen i brukerens signatur lagres som en liten PNG i `users.signatureLogo` (Firebase Storage krever betalt plan) og sendes som innebygd vedlegg. Systemet mottar ikke e-post; sett `REPLY_TO` hvis svar fra kunder skal gå til en vanlig innboks.
 
 `/api/request-password-reset` sender lenken for nytt passord fra samme avsender. Lenken går til `/nytt-passord` i appen.
+
+`/api/send-reminders` kjøres hvert 5. minutt av Vercel (krever Pro) og sender påminnelse til kontoadressen til den ansvarlige for avtaler som starter innen en time. `remindedFor` på avtalen hindrer dobbel utsending. Ny tid eller ny ansvarlig gir ny påminnelse. Avtaler uten ansvarlig gir ingen e-post.
 
 ## Slettet
 

@@ -1,5 +1,8 @@
 {
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
   "headers": [{ "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }],
-  "crons": [{ "path": "/api/trash", "schedule": "0 3 * * *" }]
+  "crons": [
+    { "path": "/api/trash", "schedule": "0 3 * * *" },
+    { "path": "/api/send-reminders", "schedule": "*/5 * * * *" }
+  ]
 }

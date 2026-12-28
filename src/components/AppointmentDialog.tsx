@@ -361,6 +361,7 @@ function AppointmentForm({
                 </option>
               ))}
           </Select>
+          {assignedTo && <p className="t-body-sm muted">Får påminnelse på e-post 1 time før.</p>}
         </Field>
         <Field label="Notater" htmlFor="appt-notes">
           <textarea id="appt-notes" className="textarea" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Hva gjelder avtalen" maxLength={20000} />

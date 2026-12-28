@@ -2,20 +2,9 @@ import { Resend } from "resend";
 import { adminAuth, db } from "./_lib/admin.js";
 import { buildAppointmentEmail } from "./_lib/email.js";
 import { EMAIL_RE, handler, HttpError, str } from "./_lib/http.js";
+import { appUrl } from "./_lib/url.js";
 
 const COOLDOWN_MS = 60_000;
-
-/**
- * Adressen til appen. Host-headeren brukes bare lokalt: den styres av den som spør,
- * og kunne ellers sendt lenken med koden til et fremmed nettsted.
- */
-function appUrl(req: Request): string {
-  const url = process.env.APP_URL?.trim() || process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  if (url) return (url.startsWith("http") ? url : `https://${url}`).replace(/\/+$/, "");
-  const host = req.headers.get("host") ?? "";
-  if (/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host)) return `http://${host}`;
-  throw new HttpError(500, "Oppsettfeil: APP_URL mangler i Vercel.");
-}
 
 /** Maks én e-post i minuttet per bruker. */
 async function takeTurn(uid: string): Promise<boolean> {
