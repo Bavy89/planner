@@ -1,6 +1,5 @@
-import { AlertCircle, Check, Crop as CropIcon, Trash2 } from "lucide-react";
+import { AlertCircle, Check, Crop as CropIcon } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
 import { Avatar } from "../components/Avatar";
 import { Field } from "../components/Field";
@@ -250,13 +249,6 @@ export function ProfilePage() {
           ))}
         </div>
         <p className="t-body-sm muted">Lagres på brukeren din og gjelder på alle enheter. Automatisk følger innstillingen på telefonen eller PC-en.</p>
-      </section>
-
-      {/* På PC ligger «Slettet» i sidemenyen. */}
-      <section className="panel mobile-only">
-        <Link to="/slettet" className="btn btn--secondary btn--block">
-          <Trash2 size={20} strokeWidth={1.75} /> Slettede kunder og avtaler
-        </Link>
       </section>
       {cropping && <PhotoCropDialog source={cropping.source} initialCrop={cropping.crop} onClose={() => setCropping(null)} />}
     </>

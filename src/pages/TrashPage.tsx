@@ -54,7 +54,7 @@ export function TrashPage() {
       </header>
 
       <section className="panel">
-        <p className="t-body-sm muted">Ligger her i 7 dager og slettes deretter for godt.</p>
+        <p className="t-body-sm muted">Slettede avtaler og kunder fjernes automatisk etter 7 dager.</p>
         {error && (
           <p className="form-error" role="alert">
             <AlertCircle size={16} strokeWidth={1.75} /> {error}

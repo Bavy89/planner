@@ -1,5 +1,6 @@
 import {
   CalendarBlankIcon,
+  GlobeIcon,
   SidebarSimpleIcon,
   SignOutIcon,
   SquaresFourIcon,
@@ -12,7 +13,7 @@ import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
 import { Avatar } from "./Avatar";
-import { BottomNav } from "./BottomNav";
+import { BottomNav, type NavItem } from "./BottomNav";
 
 const ICON = { size: 20, weight: "light" } as const;
 const STORAGE_KEY = "sidenav-expanded";
@@ -33,9 +34,21 @@ export function Layout() {
     ...(profile?.role === "admin" ? [{ to: "/brukere", label: "Brukere", icon: <UserGearIcon {...ICON} /> }] : []),
   ];
 
-  const sideItems = [...items, { to: "/slettet", label: "Slettet", icon: <TrashIcon {...ICON} />, end: false }];
+  const sideLink = (it: NavItem) => (
+    <NavLink
+      key={it.to}
+      to={it.to}
+      end={it.end}
+      className={({ isActive }) => `sidenav__item${isActive ? " is-active" : ""}`}
+      aria-label={it.label}
+      title={it.label}
+    >
+      {it.icon}
+      <span className="sidenav__label">{it.label}</span>
+    </NavLink>
+  );
 
-  // Bunnmeny på mobil: hovedvalgene + profil. «Slettet» åpnes fra profilsiden, det er ikke plass her.
+  // Bunnmeny på mobil: hovedvalgene + profil. «Slettet» finnes bare i sidemenyen.
   const bottomItems = [
     ...items,
     { to: "/profil", label: "Profil", icon: <UserIcon {...ICON} />, end: false },
@@ -60,19 +73,19 @@ export function Layout() {
           </button>
         </div>
 
-        {sideItems.map((it) => (
-          <NavLink
-            key={it.to}
-            to={it.to}
-            end={it.end}
-            className={({ isActive }) => `sidenav__item${isActive ? " is-active" : ""}`}
-            aria-label={it.label}
-            title={it.label}
-          >
-            {it.icon}
-            <span className="sidenav__label">{it.label}</span>
-          </NavLink>
-        ))}
+        {items.map(sideLink)}
+        <a
+          href="https://bgarasjen.no"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="sidenav__item"
+          aria-label="bgarasjen.no (åpnes i ny fane)"
+          title="bgarasjen.no"
+        >
+          <GlobeIcon {...ICON} />
+          <span className="sidenav__label">bgarasjen.no</span>
+        </a>
+        {sideLink({ to: "/slettet", label: "Slettet", icon: <TrashIcon {...ICON} /> })}
 
         <div className="sidenav__spacer" />
 
@@ -80,6 +93,7 @@ export function Layout() {
           <SignOutIcon {...ICON} />
           <span className="sidenav__label">Logg ut</span>
         </button>
+        <div className="sidenav__divider" />
         <button
           type="button"
           className="sidenav__profile"

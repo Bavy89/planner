@@ -175,6 +175,8 @@ a:hover {
 }
 
 .sidenav__spacer { flex: 1; }
+/* Luft og strek mellom «Logg ut» og profilen, så man ikke trykker feil. */
+.sidenav__divider { flex: none; align-self: stretch; height: 1px; margin: var(--space-4) 0; background: var(--border); }
 .sidenav__dot {
   position: absolute; top: 8px; right: 8px;
   width: 8px; height: 8px; border-radius: var(--radius-pill);
@@ -243,7 +245,6 @@ a:hover {
 
 /* Bunnmeny: skjult på PC, flytende pille på mobil. */
 .bottomnav { display: none; }
-@media (min-width: 701px) { .mobile-only { display: none; } }
 
 .page-header {
   display: flex;
