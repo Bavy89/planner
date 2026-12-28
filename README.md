@@ -86,3 +86,7 @@ npm run dev         # app og /api på http://127.0.0.1:5173
 ## Slettet
 
 `/api/trash` flytter slettede kunder og avtaler til `trash` og kan gjenopprette dem. Det som er eldre enn 7 dager, fjernes når mappen åpnes og av en daglig jobb i Vercel (`crons` i `vercel.json`).
+
+## Installerbar app (PWA)
+
+`public/manifest.webmanifest` gjør at appen kan legges på hjemskjermen. Det er ingen service worker: appen krever nett, og brukerne får alltid siste versjon.
