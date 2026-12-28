@@ -233,12 +233,15 @@ class ApiError extends Error {
 async function callApi<T>(path: string, body: unknown): Promise<T> {
   const user = auth.currentUser;
   if (!user) throw new ApiError("Du må være logget inn.");
-  const token = await user.getIdToken();
+  return post<T>(path, body, await user.getIdToken());
+}
+
+async function post<T>(path: string, body: unknown, token?: string): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`/api/${path}`, {
       method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+      headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify(body),
     });
   } catch {
@@ -247,6 +250,11 @@ async function callApi<T>(path: string, body: unknown): Promise<T> {
   const data = (await res.json().catch(() => ({}))) as { error?: string };
   if (!res.ok) throw new ApiError(data.error || `Serverfeil (${res.status}). Se loggen i Vercel.`);
   return data as T;
+}
+
+/** Sender lenke for nytt passord. Brukes før innlogging. */
+export function requestPasswordReset(email: string) {
+  return post<{ ok: boolean }>("request-password-reset", { email });
 }
 
 export interface AppointmentEmailInput {
@@ -322,6 +330,14 @@ export function errorMessage(e: unknown): string {
       return "Feil e-post eller passord.";
     case "auth/too-many-requests":
       return "For mange forsøk. Vent litt og prøv igjen.";
+    case "auth/expired-action-code":
+    case "auth/invalid-action-code":
+    case "auth/missing-code":
+    case "auth/argument-error":
+      return "Lenken er brukt eller utløpt. Be om en ny på innloggingssiden.";
+    case "auth/weak-password":
+    case "auth/password-does-not-meet-requirements":
+      return "Passordet er for svakt. Velg et annet.";
     case "auth/user-disabled":
       return "Brukeren er deaktivert.";
     case "auth/network-request-failed":

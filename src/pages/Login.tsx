@@ -1,14 +1,15 @@
-import { signInWithEmailAndPassword, sendPasswordResetEmail } from "firebase/auth";
+import { signInWithEmailAndPassword } from "firebase/auth";
 import { AlertCircle, CarFront, Check } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Field } from "../components/Field";
-import { errorMessage } from "../data/api";
+import { errorMessage, requestPasswordReset } from "../data/api";
 import { auth } from "../firebase";
 
 export function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
 
@@ -29,12 +30,15 @@ export function Login() {
     setError("");
     setInfo("");
     if (!email.trim()) return setError("Skriv inn e-postadressen din først.");
+    setSending(true);
     try {
-      await sendPasswordResetEmail(auth, email.trim());
-    } catch {
-      /* Ikke avslør om kontoen finnes */
+      await requestPasswordReset(email.trim());
+      setInfo("Hvis kontoen finnes, er en lenke for nytt passord sendt.");
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setSending(false);
     }
-    setInfo("Hvis kontoen finnes, er en lenke for nytt passord sendt.");
   }
 
   return (
@@ -66,11 +70,11 @@ export function Login() {
           </p>
         )}
         <div className="stack">
-          <button type="submit" className="btn btn--primary btn--block" disabled={busy}>
+          <button type="submit" className="btn btn--primary btn--block" disabled={busy || sending}>
             {busy ? "Logger inn" : "Logg inn"}
           </button>
-          <button type="button" className="btn btn--ghost btn--block" onClick={reset}>
-            Glemt passord
+          <button type="button" className="btn btn--ghost btn--block" onClick={reset} disabled={busy || sending}>
+            {sending ? "Sender" : "Glemt passord"}
           </button>
         </div>
       </form>

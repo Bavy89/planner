@@ -19,5 +19,6 @@ export const POST = handler(async (req, body) => {
   }
   await ref.delete();
   await db().doc(`profilePhotos/${uid}`).delete();
+  await db().doc(`passwordResets/${uid}`).delete();
   return { ok: true };
 });

@@ -6,6 +6,7 @@ import { CustomerDetail } from "./pages/CustomerDetail";
 import { CustomersPage } from "./pages/CustomersPage";
 import { Dashboard } from "./pages/Dashboard";
 import { Login } from "./pages/Login";
+import { NewPassword } from "./pages/NewPassword";
 import { NoAccess } from "./pages/NoAccess";
 import { ProfilePage } from "./pages/ProfilePage";
 import { UsersPage } from "./pages/UsersPage";
@@ -34,7 +35,10 @@ export function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <Gate />
+        <Routes>
+          <Route path="nytt-passord" element={<NewPassword />} />
+          <Route path="*" element={<Gate />} />
+        </Routes>
       </BrowserRouter>
     </AuthProvider>
   );

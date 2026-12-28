@@ -9,6 +9,8 @@ export interface AppointmentEmailInput {
   message: string;
   /** Vises under meldingen, altså rett etter signaturteksten. */
   logo?: Logo | null;
+  /** Knapp under meldingen. */
+  button?: { label: string; url: string };
 }
 
 function esc(s: string): string {
@@ -28,11 +30,16 @@ export function buildAppointmentEmail(i: AppointmentEmailInput) {
   const subject = i.subject;
   const font = `Inter, system-ui, -apple-system, 'Segoe UI', sans-serif`;
 
-  const text = [i.message, "", i.companyName].join("\n");
+  const text = [i.message, ...(i.button ? ["", i.button.url] : []), "", i.companyName].join("\n");
 
   const logo = i.logo
     ? `
           <div style="padding-top:16px;"><img src="cid:${LOGO_CID}" width="${i.logo.width}" height="${i.logo.height}" alt="${esc(i.companyName)}" style="display:block;border:0;"></div>`
+    : "";
+
+  const button = i.button
+    ? `
+          <div style="padding-top:24px;"><a href="${esc(i.button.url)}" style="display:inline-block;padding:12px 20px;border-radius:8px;background:#1D548C;color:#ffffff;font:600 15px/20px ${font};text-decoration:none;">${esc(i.button.label)}</a></div>`
     : "";
 
   const html = `<!DOCTYPE html>
@@ -45,7 +52,7 @@ export function buildAppointmentEmail(i: AppointmentEmailInput) {
         <tr><td style="padding:0 4px;">
           <div style="font:700 26px/32px ${font};color:#111111;display:inline-block;border-bottom:3px solid #1D548C;padding-bottom:4px;">${esc(i.companyName)}</div>
           <div style="height:28px;"></div>
-          <div style="font:400 15px/24px ${font};color:#222222;white-space:pre-line;">${esc(i.message)}</div>${logo}
+          <div style="font:400 15px/24px ${font};color:#222222;white-space:pre-line;">${esc(i.message)}</div>${button}${logo}
         </td></tr>
       </table>
     </td></tr>
